@@ -1,0 +1,41 @@
+{
+  "project": "斗魂牌局 · SOUL ARENA v2",
+  "mode": "3v3v3v3v3v3（六队 × 三人）",
+  "patch": "16.23.1",
+  "sources": {
+    "champions": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/",
+    "abilities": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/spell/",
+    "passives": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/passive/",
+    "items": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/",
+    "splash": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/",
+    "augments": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/ux/cherry/augments/icons/",
+    "profile_icons": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/profileicon/",
+    "local_client_extract": "英雄联盟客户端 16.23 zh_CN WAD 提取",
+    "stats_and_ratios": "Data Dragon 16.23.1 championFull.zh_CN + Meraki Analytics champion JSON"
+  },
+  "counts": {
+    "champions": 173,
+    "abilities": 692,
+    "passives": 173,
+    "splashes": 173,
+    "items": 413,
+    "augments": 479,
+    "profiles": 43
+  },
+  "data_files": {
+    "rules": "js/data-core.js",
+    "champions": "js/data-champions.js",
+    "items": "js/data-items.js",
+    "augments": "js/data-augments.js",
+    "city_states": "js/data-citystates.js"
+  },
+  "generators": [
+    "tools/build_champions.py",
+    "tools/build_items.py",
+    "tools/build_augments.py",
+    "tools/build_citystates.py",
+    "tools/copy_assets.py",
+    "tools/build_manifest.py"
+  ],
+  "license": "League of Legends and all related assets are trademarks or registered trademarks of Riot Games, Inc. This is an unofficial, non-commercial fan prototype and is not endorsed by Riot Games."
+}

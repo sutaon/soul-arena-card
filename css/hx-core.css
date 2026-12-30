@@ -1,0 +1,577 @@
+/* ==========================================================================
+   斗魂牌局 · HEX TECH 2.0 — 核心设计层
+   --------------------------------------------------------------------------
+   以《英雄联盟》客户端（Hextech Client / 16.23）的视觉语言为基准：
+     · 深海军蓝分层：#010a13 → #05111c → #08121f → #0a1420 → #0d1a28 → #122334
+     · 锻造古金：#463714 → #785a28 → #a8884b → #c8aa6e → #f0e6d2
+     · 符文青：#0a323c → #0ac8b9 → #6ff7ee（只做精密高光，不做大面积霓虹）
+   --------------------------------------------------------------------------
+   本文件只负责「全局设计令牌 + 通用控件 + 浮层」。
+   各屏专属布局位于：hx-shell.css / hx-prep.css / hx-battle.css（按序加载）。
+   不修改任何 DOM、事件与游戏状态；不覆盖既有文件里的功能规则。
+   ========================================================================== */
+
+:root {
+  /* —— 海克斯深蓝层次（取自实机客户端截图） —— */
+  --hx-abyss: #010a13;
+  --hx-ink: #030a13;
+  --hx-navy-0: #05111c;
+  --hx-navy-1: #08121f;
+  --hx-navy-2: #0a1420;
+  --hx-navy-3: #0d1a28;
+  --hx-navy-4: #122334;
+  --hx-navy-5: #182e44;
+
+  /* —— 锻造古金 —— */
+  --hx-gold-deep: #463714;
+  --hx-gold-edge: #785a28;
+  --hx-gold-mid: #a8884b;
+  --hx-gold: #c8aa6e;
+  --hx-gold-pale: #f0e6d2;
+  --hx-gold-hi: #fff3cf;
+  --hx-gold-glow: #e2ab55;
+
+  /* —— 符文青 / 海克斯蓝 —— */
+  --hx-teal-deep: #0a323c;
+  --hx-teal-mid: #1c5b6e;
+  --hx-teal-soft: #2c718c;
+  --hx-teal: #0ac8b9;
+  --hx-teal-hi: #6ff7ee;
+  --hx-play: #0397ab;
+  --hx-play-deep: #005a82;
+
+  /* —— 语义色 —— */
+  --hx-crimson: #c84b58;
+  --hx-crimson-hi: #ff8093;
+  --hx-hp: #1fc77e;
+  --hx-hp-hi: #49e69f;
+  --hx-mana: #1093e6;
+  --hx-mana-hi: #4ad0ff;
+  --hx-silver: #a8b7c6;
+  --hx-prismatic: #d59bff;
+
+  /* —— 文字与描边 —— */
+  --hx-text: #e8edf2;
+  --hx-text-warm: #f0e6d2;
+  --hx-muted: #98a9ba;
+  --hx-faint: #65788b;
+  --hx-line: rgba(119, 182, 207, 0.16);
+  --hx-line-soft: rgba(119, 182, 207, 0.09);
+  --hx-line-gold: rgba(200, 170, 110, 0.34);
+  --hx-line-gold-strong: rgba(200, 170, 110, 0.62);
+
+  /* —— 动效曲线 / 时长（GPU 友好：只动 transform / opacity / filter） —— */
+  --hx-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --hx-ease-out: cubic-bezier(0.22, 0.82, 0.2, 1);
+  --hx-fast: 0.16s;
+  --hx-med: 0.26s;
+
+  /* —— 切角 —— */
+  --hx-notch: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  --hx-notch-sm: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  --hx-notch-rev: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --hx-bevel-btn: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%);
+  --hx-hex-glow: rgba(10, 200, 185, 0.24);
+  --hx-cyan-bright: #53f2ff;
+}
+
+/* ==========================================================================
+   1. 画布、滚动条、焦点与微纹理
+   ========================================================================== */
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(27, 112, 138, 0.18), transparent 55%),
+    radial-gradient(ellipse at 84% 112%, rgba(127, 74, 36, 0.1), transparent 42%),
+    var(--hx-abyss);
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+::selection {
+  color: #0b1118;
+  background: var(--hx-gold);
+}
+
+h1, h2, h3 {
+  font-variant-numeric: lining-nums;
+}
+
+/* 统一的 FPS 友好滚动条（细线 + 古金滑块） */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 136, 75, 0.52) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(1, 10, 19, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid rgba(1, 10, 19, 0.86);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(168, 136, 75, 0.72), rgba(120, 90, 40, 0.5));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--hx-gold), var(--hx-gold-mid));
+}
+
+/* 可访问的键盘焦点环（鼠标点击不出现） */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--hx-teal);
+  outline-offset: 2px;
+}
+
+/* 统一：可交互元素的按压与悬停节奏（只作用于按钮/标签角色） */
+:is(.btn, .icon-btn, .tool-btn, .ui-return, .store-top-btn, .friend-tab, .prep-tab,
+    .shop-app-tab, .role-chip, .nav-link, .draft-cell, .mode-card, .aug-card,
+    .prismatic-card, .vote-card, .forge-card, .hero-card, .ability-card) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ==========================================================================
+   2. 通用海克斯控件 — 按钮、标签、输入
+   ========================================================================== */
+
+/* 次级按钮：暗蓝钢板 + 细金边 + 内嵌斜切高光，悬停时亮起青色符文边 */
+.btn:not(.btn-gold):not(.btn-basic):not(.end-turn) {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(200, 170, 110, 0.36);
+  background:
+    linear-gradient(180deg, rgba(28, 56, 76, 0.88), rgba(6, 17, 29, 0.98));
+  color: var(--hx-text-warm);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 230, 210, 0.12),
+    inset 0 -1px 0 rgba(10, 200, 185, 0.08),
+    0 6px 18px rgba(0, 0, 0, 0.28);
+  transition:
+    transform var(--hx-fast) var(--hx-ease-out),
+    border-color var(--hx-fast) ease,
+    background var(--hx-fast) ease,
+    color var(--hx-fast) ease,
+    box-shadow var(--hx-med) var(--hx-ease-out),
+    filter var(--hx-fast) ease;
+}
+.btn:not(.btn-gold):not(.btn-basic):not(.end-turn):hover:not(:disabled) {
+  border-color: var(--hx-gold-hi);
+  color: var(--hx-gold-hi);
+  background:
+    linear-gradient(180deg, rgba(36, 72, 96, 0.94), rgba(8, 24, 38, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 243, 207, 0.2),
+    inset 0 0 16px rgba(10, 200, 185, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.36),
+    0 0 22px rgba(10, 200, 185, 0.18);
+  transform: translateY(-1.5px);
+}
+.btn:not(.btn-gold):not(:disabled):active {
+  transform: translateY(1px) scale(0.982);
+  filter: brightness(0.95);
+}
+
+/* 主 CTA（锻造金 + 海克斯斜向流光）：真实 LoL 金属铆光与爽脆按压 */
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  border-color: #f6e4b4;
+  color: #0b1118;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 232, 0.44), transparent 40%),
+    linear-gradient(180deg, #f5df9f 0%, #d4b05e 48%, #98702c 100%);
+  background-size: 100% 100%, 100% 100%;
+  text-shadow: 0 1px 0 rgba(255, 248, 226, 0.5);
+  box-shadow:
+    0 0 0 1px rgba(120, 90, 40, 0.85),
+    0 10px 24px rgba(0, 0, 0, 0.44),
+    0 0 20px rgba(226, 171, 85, 0.2),
+    inset 0 1px 0 rgba(255, 250, 230, 0.65);
+  transition:
+    transform var(--hx-fast) var(--hx-ease-out),
+    filter var(--hx-fast) ease,
+    box-shadow var(--hx-med) var(--hx-ease-out),
+    border-color var(--hx-fast) ease;
+}
+.btn-gold:not(:disabled)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 26%, rgba(255, 255, 255, 0.5) 48%, rgba(111, 247, 238, 0.18) 54%, transparent 66%);
+  transform: translateX(-135%);
+  transition: transform 0.58s var(--hx-ease);
+  clip-path: inherit;
+}
+.btn-gold:not(:disabled):hover::after {
+  transform: translateX(135%);
+}
+.btn-gold:hover:not(:disabled) {
+  border-color: #fff6dc;
+  filter: brightness(1.07) saturate(1.06);
+  box-shadow:
+    0 0 0 1px rgba(240, 210, 145, 0.92),
+    0 12px 28px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(236, 192, 102, 0.36),
+    inset 0 1px 0 rgba(255, 252, 240, 0.8);
+  transform: translateY(-1.5px);
+}
+.btn-gold:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  filter: brightness(0.96);
+}
+
+/* 危险操作（投降 / 离队 / 拒绝） */
+.btn-danger,
+.btn.is-danger {
+  border-color: rgba(200, 75, 88, 0.55);
+  color: #ffc9d0;
+  background: linear-gradient(180deg, rgba(64, 22, 28, 0.86), rgba(24, 8, 12, 0.96));
+}
+.btn-danger:hover:not(:disabled),
+.btn.is-danger:hover:not(:disabled) {
+  border-color: var(--hx-crimson-hi);
+  color: #ffe4e8;
+  box-shadow: 0 0 20px rgba(200, 75, 88, 0.22);
+}
+
+/* 禁用态：统一成暗锻钢，不误导点击 */
+:is(.btn, .icon-btn, .tool-btn):disabled {
+  opacity: 0.48;
+  filter: saturate(0.35) brightness(0.82);
+  box-shadow: none;
+}
+:is(.btn, .icon-btn, .tool-btn):disabled:hover {
+  transform: none;
+}
+
+/* 图标 / 工具按钮：方中带圆，像客户端标题栏的 Hextech 小方钮 */
+.icon-btn,
+.tool-btn {
+  transition:
+    transform var(--hx-fast) var(--hx-ease-out),
+    border-color var(--hx-fast) ease,
+    background var(--hx-fast) ease,
+    color var(--hx-fast) ease,
+    box-shadow var(--hx-med) var(--hx-ease-out);
+}
+.tool-btn { border-radius: 2px; }
+.icon-btn:hover,
+.tool-btn:hover {
+  background: linear-gradient(180deg, rgba(30, 56, 74, 0.92), rgba(7, 18, 29, 0.96));
+}
+.icon-btn:active,
+.tool-btn:active {
+  transform: translateY(1px) scale(0.96);
+}
+.tool-btn.is-active {
+  border-color: var(--hx-gold);
+  color: var(--hx-gold-hi);
+  box-shadow: 0 0 14px rgba(200, 170, 110, 0.24), inset 0 0 12px rgba(200, 170, 110, 0.1);
+}
+
+/* 返回按钮（全部屏幕右上角统一）：细金边 + 悬停金色余光 */
+.ui-return {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(200, 170, 110, 0.42);
+  background: linear-gradient(180deg, rgba(19, 38, 54, 0.82), rgba(4, 13, 22, 0.94));
+  color: var(--hx-gold-pale);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  transition:
+    transform var(--hx-fast) var(--hx-ease-out),
+    border-color var(--hx-fast) ease,
+    color var(--hx-fast) ease,
+    box-shadow var(--hx-med) var(--hx-ease-out);
+}
+.ui-return:hover {
+  border-color: var(--hx-gold-hi);
+  color: var(--hx-gold-hi);
+  box-shadow: 0 0 18px rgba(200, 170, 110, 0.16), inset 0 1px 0 rgba(255, 243, 207, 0.12);
+}
+.ui-return:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* 输入控件：内凹暗面 + 聚焦时的青色符文描边 */
+input[type="text"],
+input[type="search"],
+input[type="password"],
+input[type="number"],
+textarea,
+select {
+  border-color: rgba(119, 182, 207, 0.22);
+  background: rgba(2, 10, 18, 0.78);
+  color: var(--hx-text);
+  caret-color: var(--hx-teal);
+  transition: border-color var(--hx-fast) ease, box-shadow var(--hx-med) var(--hx-ease-out), background var(--hx-fast) ease;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #60758a;
+}
+input[type="text"]:focus,
+input[type="search"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--hx-gold);
+  background: rgba(4, 18, 29, 0.94);
+  box-shadow: 0 0 0 2px rgba(10, 200, 185, 0.14), 0 0 22px rgba(10, 200, 185, 0.1);
+  outline: none;
+}
+
+/* 标签 / 眉题：统一字距与色阶 */
+.eyebrow {
+  color: var(--hx-gold);
+  letter-spacing: 0.2em;
+}
+.section-head h2 {
+  color: var(--hx-gold-pale);
+}
+.section-mark {
+  color: var(--hx-gold-mid);
+}
+
+/* ==========================================================================
+   3. 全局浮层 — Toast / 悬停提示 / 模态遮罩
+   ========================================================================== */
+
+.toast {
+  border: 1px solid rgba(200, 170, 110, 0.72);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(10, 200, 185, 0.13), transparent 70%),
+    rgba(4, 14, 24, 0.97);
+  color: var(--hx-gold-pale);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.56),
+    0 0 18px rgba(200, 170, 110, 0.14),
+    inset 0 1px 0 rgba(255, 243, 207, 0.1);
+  backdrop-filter: none;
+}
+
+/* 悬停详情：真实客户端式的黑蓝底 + 纤细古金框 + 顶缘符文高光 */
+.hover-tip {
+  top: 0;
+  left: 0;
+  border: 1px solid rgba(200, 170, 110, 0.72);
+  border-top: 2px solid var(--hx-gold);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(10, 200, 185, 0.11), transparent 55%),
+    linear-gradient(180deg, rgba(14, 34, 48, 0.985), rgba(4, 13, 22, 0.995));
+  color: var(--hx-text);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(1, 10, 19, 0.9),
+    0 0 18px -8px rgba(10, 200, 185, 0.2),
+    inset 0 1px 0 rgba(255, 243, 207, 0.14);
+  backdrop-filter: none;
+  animation: none !important;
+  will-change: transform;
+}
+.hover-tip-head b,
+.hover-tip-title b {
+  color: var(--hx-gold-pale);
+}
+.hover-tip-head small,
+.hover-tip-title small {
+  color: var(--hx-gold-mid);
+}
+.hover-tip-desc b {
+  color: var(--hx-gold);
+}
+.hover-tip-stats li {
+  border-top-color: rgba(119, 182, 207, 0.13);
+}
+.hover-tip-rank-note {
+  margin-left: 4px;
+  color: #b7c4d0;
+  font-style: normal;
+  letter-spacing: 0.04em;
+}
+.hover-tip-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(173, 197, 224, 0.14);
+}
+.hover-tip-level-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 7px;
+  padding: 5px 7px;
+  border: 1px solid rgba(119, 182, 207, 0.12);
+  border-radius: 2px;
+  background: rgba(3, 10, 18, 0.55);
+  color: #93a4b5;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.hover-tip-level-row.is-current {
+  border-color: rgba(240, 212, 138, 0.65);
+  background: rgba(58, 44, 18, 0.45);
+  color: #edf3f8;
+}
+.hover-tip-level-tag {
+  color: #f5d87e;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.hover-tip-level-copy b {
+  color: #ffe39e;
+  font-weight: 600;
+}
+.hover-tip-level-cur {
+  padding: 0 5px;
+  border: 1px solid rgba(245, 216, 126, 0.65);
+  border-radius: 2px;
+  background: rgba(245, 216, 126, 0.16);
+  color: #ffeaad;
+  font-size: 10px;
+  font-style: normal;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.hover-tip-turns {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 7px;
+  padding: 5px 9px;
+  border: 1px solid rgba(245, 212, 120, 0.55);
+  border-left: 3px solid #ffd978;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(84, 62, 18, 0.55), rgba(14, 24, 34, 0.72));
+}
+.hover-tip-turns span {
+  color: #c8b68c;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.hover-tip-turns strong {
+  color: #ffe58f;
+  font-family: var(--numeric);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgba(255, 222, 118, 0.35);
+}
+.hover-tip-turns-inline {
+  padding: 0 4px;
+  border-radius: 2px;
+  background: rgba(255, 217, 120, 0.18);
+  color: #ffe58f;
+  font-weight: 700;
+}
+
+/* 五角星海克斯等级标记 */
+.aug-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  vertical-align: middle;
+  line-height: 1;
+}
+.aug-stars i {
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+}
+.aug-stars i.is-lit {
+  color: #f6d574;
+  text-shadow: 0 0 8px rgba(246, 213, 116, 0.45);
+}
+.aug-stars i.is-dim {
+  color: rgba(168, 186, 204, 0.42);
+}
+
+.modal-backdrop {
+  background: rgba(1, 6, 12, 0.84);
+  backdrop-filter: none;
+}
+
+/* 全局高频帧率保护：关闭整屏混合模式噪点层，消除跨所有界面的大面积 backdrop-filter 与昂贵模糊 */
+.global-grain {
+  display: none !important;
+}
+.global-vignette {
+  opacity: 0.55;
+  contain: strict;
+}
+.screen {
+  contain: layout style;
+}
+.room-header,
+.draft-header,
+.prep-topbar,
+.battle-header,
+.client-topbar,
+.codex-backdrop,
+.codex-drawer,
+.battle-intro,
+.battle-result,
+.play-banner,
+.hero-intent,
+.target-flag,
+.shop-app,
+.queue-found,
+.modal-card,
+.modal-backdrop,
+#screen-login .login-panel,
+#screen-login .mode-pill,
+#screen-login .login-metrics,
+#screen-home .client-topbar,
+#screen-home .party-bar,
+#screen-home .home-card,
+#screen-room .room-header,
+#screen-draft .draft-header,
+#screen-result .result-panel {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.login-art,
+.loading-art,
+.result-art,
+.draft-preview-art {
+  animation: none !important;
+}
+
+/* ==========================================================================
+   4. 通用微动效：入场、呼吸指示、能量脉冲
+   ========================================================================== */
+
+@keyframes hx-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hx-pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(10, 200, 185, 0.36); }
+  50% { box-shadow: 0 0 0 4px rgba(10, 200, 185, 0); }
+}
+@keyframes hx-sheen {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.status-dot {
+  box-shadow: 0 0 8px rgba(73, 230, 159, 0.65);
+}
+
+/* 滚动条与动效偏好：尊重系统「减少动态效果」 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

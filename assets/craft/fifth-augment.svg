@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" role="img" aria-label="第五格海克斯">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#153d52"/>
+      <stop offset=".55" stop-color="#0b2233"/>
+      <stop offset="1" stop-color="#040e18"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#82e8ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#82e8ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6dd9a"/>
+      <stop offset="1" stop-color="#8e6a2a"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8fbff"/>
+      <stop offset=".45" stop-color="#7ed3ef"/>
+      <stop offset="1" stop-color="#2a6a8a"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="260" fill="url(#bg)"/>
+  <g opacity=".18" stroke="#8ed9ef" stroke-width="1" fill="none">
+    <path d="M0 210 70 140 140 210 70 280Z"/>
+    <path d="M400 -30 470 -100 540 -30 470 40Z"/>
+    <path d="M0 34 52 -18 104 34 52 86Z"/>
+  </g>
+  <circle cx="390" cy="132" r="150" fill="url(#halo)"/>
+  <g fill="none" stroke="#6f9db5" stroke-opacity=".45">
+    <rect x="36" y="92" width="60" height="78" rx="5"/>
+    <rect x="118" y="92" width="60" height="78" rx="5"/>
+    <rect x="200" y="92" width="60" height="78" rx="5"/>
+    <rect x="282" y="92" width="60" height="78" rx="5"/>
+  </g>
+  <g fill="#1b3647" opacity=".8">
+    <rect x="40" y="96" width="52" height="70" rx="3"/>
+    <rect x="122" y="96" width="52" height="70" rx="3"/>
+    <rect x="204" y="96" width="52" height="70" rx="3"/>
+    <rect x="286" y="96" width="52" height="70" rx="3"/>
+  </g>
+  <g fill="#a8d4e4" opacity=".55" font-family="Georgia, serif" font-size="15" text-anchor="middle">
+    <text x="66" y="137">I</text>
+    <text x="148" y="137">II</text>
+    <text x="230" y="137">III</text>
+    <text x="312" y="137">IV</text>
+  </g>
+  <g transform="translate(384 132)">
+    <path d="M0 -68 58 -34 58 34 0 68 -58 34 -58 -34Z" fill="#071a28" stroke="url(#steel)" stroke-width="3"/>
+    <path d="M0 -54 46 -27 46 27 0 54 -46 27 -46 -27Z" fill="url(#steel)" opacity=".2"/>
+    <path d="M0 -44 34 -22 0 0 -34 -22Z" fill="url(#steel)" opacity=".9"/>
+    <path d="M0 44 34 22 0 0 -34 22Z" fill="#2d7191" opacity=".9"/>
+    <text x="0" y="15" text-anchor="middle" font-family="Georgia, serif" font-size="50" font-weight="700" fill="#ecfbff">V</text>
+  </g>
+  <g fill="#d6f4ff">
+    <circle cx="330" cy="56" r="2.4" opacity=".8"/>
+    <circle cx="438" cy="80" r="1.8" opacity=".7"/>
+    <circle cx="443" cy="188" r="2.2" opacity=".55"/>
+    <circle cx="350" cy="220" r="1.5" opacity=".5"/>
+  </g>
+</svg>

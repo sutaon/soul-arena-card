@@ -1,0 +1,649 @@
+/* 斗魂牌局 · LoL 客户端式视觉重构层
+   只处理样式与反馈，不改动 DOM、事件和游戏状态。 */
+:root {
+  --ui-bg: #030810;
+  --ui-panel: rgba(7, 18, 30, .86);
+  --ui-panel-strong: rgba(6, 15, 25, .96);
+  --ui-line: rgba(119, 182, 207, .18);
+  --ui-line-strong: rgba(200, 170, 110, .48);
+  --ui-gold: #d8bd7b;
+  --ui-gold-hi: #f6e5b4;
+  --ui-teal: #19d6cd;
+  --ui-teal-hi: #92fff7;
+  --ui-text: #e8edf2;
+  --ui-muted: #8da0b4;
+  --ui-notch: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(27,112,138,.18), transparent 55%),
+    radial-gradient(ellipse at 84% 112%, rgba(127,74,36,.1), transparent 42%),
+    var(--ui-bg);
+}
+
+.app::before {
+  content: "";
+  position: fixed;
+  z-index: 198;
+  inset: 0;
+  pointer-events: none;
+  opacity: .16;
+  background-image:
+    linear-gradient(rgba(114,180,202,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(114,180,202,.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(180deg, #000, transparent 72%);
+}
+
+.screen.is-active { isolation: isolate; }
+.screen.is-active::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid rgba(132,212,231,.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 0 80px rgba(0,0,0,.18);
+}
+
+.btn, .icon-btn, .tool-btn, .ui-return, .store-top-btn, .friend-tab,
+.prep-tab, .shop-app-tab, .role-chip, .nav-link {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s cubic-bezier(.22,.82,.2,1), border-color .18s,
+    background .18s, box-shadow .22s, color .18s, filter .18s;
+}
+.btn:not(:disabled):active, .icon-btn:not(:disabled):active, .tool-btn:not(:disabled):active,
+.ui-return:not(:disabled):active, .store-top-btn:not(:disabled):active,
+.friend-tab:not(:disabled):active, .prep-tab:not(:disabled):active,
+.shop-app-tab:not(:disabled):active, .role-chip:not(:disabled):active,
+.nav-link:not(:disabled):active {
+  transform: translateY(1px) scale(.985);
+  filter: brightness(.95);
+}
+
+.btn {
+  min-height: 44px;
+  border-color: rgba(200,170,110,.3);
+  background: linear-gradient(180deg, rgba(28,53,70,.88), rgba(7,16,26,.96));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 18px rgba(0,0,0,.28);
+  letter-spacing: .08em;
+}
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid rgba(148,231,239,.08);
+  pointer-events: none;
+  clip-path: inherit;
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--ui-gold);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 10px 24px rgba(0,0,0,.38),
+    0 0 18px rgba(25,214,205,.11);
+}
+.btn-gold {
+  min-height: 48px;
+  border-color: var(--ui-gold-hi);
+  background: linear-gradient(180deg, #f2d99a 0%, #cfaa55 52%, #8e6827 100%);
+  color: #111820;
+  box-shadow: 0 0 0 1px rgba(104,74,24,.7), 0 12px 25px rgba(0,0,0,.4),
+    0 0 24px rgba(216,189,123,.24), inset 0 1px 0 rgba(255,255,255,.72);
+}
+.btn-gold:hover:not(:disabled) {
+  border-color: #fff5d5;
+  background: linear-gradient(180deg, #fff0bd 0%, #e0bb69 54%, #a77b31 100%);
+  box-shadow: 0 0 0 1px rgba(242,217,154,.85), 0 14px 30px rgba(0,0,0,.46),
+    0 0 32px rgba(216,189,123,.4), inset 0 1px 0 rgba(255,255,255,.85);
+  transform: translateY(-2px);
+}
+.btn-ghost {
+  border-color: rgba(116,180,203,.28);
+  background: linear-gradient(180deg, rgba(12,34,49,.82), rgba(4,13,23,.92));
+  color: #d2dee8;
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--ui-teal);
+  color: var(--ui-teal-hi);
+  box-shadow: 0 0 18px rgba(25,214,205,.16);
+}
+.icon-btn, .tool-btn, .ui-return, .store-top-btn {
+  border: 1px solid rgba(123,185,208,.25);
+  background: rgba(3,12,21,.72);
+  color: #b7c6d5;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+.icon-btn:hover, .tool-btn:hover, .ui-return:hover, .store-top-btn:hover {
+  border-color: var(--ui-gold);
+  color: var(--ui-gold-hi);
+  background: rgba(18,40,54,.88);
+  box-shadow: 0 0 16px rgba(216,189,123,.14);
+}
+
+input[type="text"], input[type="search"], input[type="password"] {
+  border-color: rgba(117,181,205,.2);
+  background: rgba(2,10,18,.74);
+  box-shadow: inset 0 0 18px rgba(0,0,0,.18);
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+input[type="text"]:focus, input[type="search"]:focus, input[type="password"]:focus {
+  border-color: var(--ui-teal);
+  background: rgba(4,18,29,.92);
+  box-shadow: 0 0 0 2px rgba(25,214,205,.12), 0 0 22px rgba(25,214,205,.1);
+  outline: none;
+}
+
+.home-card, .mode-panel, .result-panel, .room-side .home-card,
+.draft-own-team, .draft-other-teams, .prep-stage, .prep-squad {
+  border-color: rgba(125,189,210,.2);
+  background: radial-gradient(ellipse at 50% 0%, rgba(25,214,205,.055), transparent 56%),
+    linear-gradient(160deg, rgba(12,28,43,.9), rgba(3,11,20,.96));
+  box-shadow: 0 18px 42px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.045);
+  clip-path: var(--ui-notch);
+}
+
+/* 登录 */
+.screen-login {
+  background: radial-gradient(ellipse at 70% 42%, rgba(39,124,144,.14), transparent 36%), #02070e;
+}
+.login-header {
+  height: 72px;
+  padding-inline: clamp(20px,4vw,60px);
+  border-bottom-color: rgba(119,182,207,.13);
+  background: linear-gradient(180deg, rgba(2,10,18,.84), rgba(2,10,18,0));
+}
+.login-main {
+  width: min(1460px,100%);
+  grid-template-columns: minmax(0,1fr) minmax(360px,470px);
+  gap: clamp(36px,7vw,110px);
+  padding-inline: clamp(24px,5vw,78px);
+}
+.login-copy { max-width: 760px; align-self: center; }
+.login-copy h1 {
+  font-size: clamp(54px,6.6vw,102px);
+  letter-spacing: .08em;
+  line-height: 1.02;
+  text-shadow: 0 18px 54px rgba(0,0,0,.66), 0 0 40px rgba(25,214,205,.08);
+}
+.login-tagline { color: var(--ui-gold-hi); font-size: clamp(15px,1.4vw,19px); }
+.login-desc { color: #9aafc1; }
+.login-panel {
+  align-self: center;
+  padding: 30px 30px 24px;
+  border-color: rgba(216,189,123,.42);
+  background: radial-gradient(ellipse at 84% 0%, rgba(25,214,205,.12), transparent 42%),
+    linear-gradient(160deg, rgba(10,30,43,.96), rgba(3,11,19,.97));
+  box-shadow: 0 24px 70px rgba(0,0,0,.56), inset 0 1px 0 rgba(255,255,255,.08),
+    0 0 34px rgba(25,214,205,.08);
+  clip-path: var(--ui-notch);
+}
+.login-panel::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 18%; right: 18%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ui-teal), var(--ui-gold-hi), transparent);
+  box-shadow: 0 0 18px rgba(25,214,205,.42);
+}
+.login-tab.is-active {
+  border-color: var(--ui-gold);
+  background: linear-gradient(180deg, rgba(216,189,123,.22), rgba(216,189,123,.06));
+  color: var(--ui-gold-hi);
+  box-shadow: inset 0 -2px 0 var(--ui-gold-hi), 0 0 16px rgba(216,189,123,.1);
+}
+.login-submit { min-height: 52px; font-size: 13px; }
+.login-footer {
+  border-top-color: rgba(125,189,210,.11);
+  background: linear-gradient(0deg, rgba(2,8,14,.9), transparent);
+}
+
+/* 大厅 */
+.screen-home { padding-left: 92px; padding-bottom: 82px; }
+.client-rail {
+  width: 92px;
+  border-right-color: rgba(119,182,207,.2);
+  background: linear-gradient(180deg, rgba(6,20,34,.98), rgba(2,8,15,.98));
+  box-shadow: 10px 0 32px rgba(0,0,0,.44), inset -1px 0 0 rgba(255,255,255,.03);
+}
+.rail-brand { height: 76px; border-bottom-color: rgba(119,182,207,.15); }
+.lol-play-btn {
+  border-color: rgba(25,214,205,.62);
+  background: linear-gradient(180deg, rgba(16,94,108,.82), rgba(4,33,45,.94));
+  box-shadow: 0 0 22px rgba(25,214,205,.18), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.lol-play-btn:hover {
+  border-color: var(--ui-gold-hi);
+  box-shadow: 0 0 28px rgba(216,189,123,.26), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.nav-link { height: 74px; }
+.nav-link.is-active {
+  background: linear-gradient(90deg, rgba(216,189,123,.2), rgba(25,214,205,.04) 78%, transparent);
+}
+.nav-link.is-active::after {
+  width: 4px;
+  background: linear-gradient(180deg, var(--ui-teal), var(--ui-gold));
+}
+.client-topbar {
+  height: 72px;
+  justify-content: space-between;
+  padding: 0 clamp(18px,3vw,42px);
+  border-bottom: 1px solid rgba(119,182,207,.14);
+  background: linear-gradient(180deg, rgba(4,17,29,.9), rgba(4,17,29,.28));
+  backdrop-filter: blur(16px);
+}
+.lol-top-tabs { gap: 4px; }
+.lol-top-tab, .lol-top-play { min-height: 42px; border: 1px solid transparent; }
+.lol-top-tab:hover, .lol-top-tab.is-active {
+  border-color: rgba(216,189,123,.24);
+  background: linear-gradient(180deg, rgba(216,189,123,.14), rgba(25,214,205,.04));
+  color: var(--ui-gold-hi);
+}
+.profile-chip {
+  border-color: rgba(119,182,207,.24);
+  background: linear-gradient(180deg, rgba(14,34,49,.78), rgba(4,12,21,.9));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+.home-layout {
+  grid-template-columns: minmax(0,1fr) 324px;
+  gap: 22px;
+  width: min(1720px,100%);
+  padding: 24px clamp(18px,3vw,44px) 28px;
+}
+.home-main { gap: 22px; }
+.mode-hero {
+  min-height: clamp(360px,49vh,520px);
+  border-color: rgba(216,189,123,.28);
+  background: linear-gradient(90deg, rgba(2,9,16,.88), rgba(2,9,16,.38) 62%, rgba(2,9,16,.78));
+  box-shadow: 0 22px 54px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.06);
+  clip-path: polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+}
+.mode-hero::after {
+  content: "";
+  position: absolute; inset: 13px;
+  border: 1px solid rgba(25,214,205,.12);
+  pointer-events: none; clip-path: inherit;
+}
+.mode-hero-copy { max-width: min(640px,62%); padding: clamp(28px,4vw,52px); }
+.mode-hero-copy h1 { font-size: clamp(42px,5vw,70px); }
+.mode-panel { padding: 24px; }
+.mode-grid { gap: 12px; }
+.mode-card {
+  min-height: 106px;
+  border-color: rgba(119,182,207,.2);
+  background: linear-gradient(150deg, rgba(17,36,52,.82), rgba(4,13,23,.96));
+  clip-path: var(--ui-notch);
+}
+.mode-card:hover:not(:disabled) {
+  border-color: var(--ui-teal);
+  box-shadow: 0 0 0 1px rgba(25,214,205,.26), 0 16px 30px rgba(0,0,0,.42);
+  transform: translateY(-3px);
+}
+.mode-card.is-selected {
+  border-color: var(--ui-gold-hi);
+  box-shadow: 0 0 0 1px rgba(216,189,123,.34), 0 0 24px rgba(216,189,123,.13);
+}
+.home-side { gap: 16px; }
+.home-side .home-card { padding: 18px; }
+.friend-row:hover {
+  border-color: rgba(25,214,205,.32);
+  background: rgba(25,214,205,.05);
+}
+
+/* 房间、匹配、选人 */
+.room-header, .draft-header, .prep-topbar, .battle-header {
+  border-bottom-color: rgba(119,182,207,.16);
+  background: linear-gradient(180deg, rgba(4,17,29,.94), rgba(3,10,18,.82));
+  box-shadow: 0 8px 22px rgba(0,0,0,.22);
+  backdrop-filter: blur(16px);
+}
+.room-layout {
+  grid-template-columns: minmax(0,1fr) 360px;
+  gap: 24px;
+  width: min(1680px,100%);
+  padding: 28px clamp(20px,3vw,52px) 30px;
+}
+.room-heading h1 { font-size: clamp(38px,4vw,58px); }
+.room-teams { gap: 14px; }
+.room-team {
+  border-color: rgba(119,182,207,.2);
+  background: linear-gradient(160deg, rgba(14,33,48,.92), rgba(3,11,20,.96));
+  box-shadow: 0 16px 38px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04);
+  clip-path: var(--ui-notch);
+}
+.room-team.is-player {
+  border-color: rgba(216,189,123,.56);
+  background: linear-gradient(160deg, rgba(47,39,21,.82), rgba(6,15,23,.96));
+  box-shadow: 0 0 0 1px rgba(216,189,123,.14), 0 18px 42px rgba(0,0,0,.4);
+}
+.room-slot:hover, .room-member:hover {
+  border-color: rgba(25,214,205,.4);
+  background-color: rgba(25,214,205,.04);
+}
+.room-actions {
+  padding: 16px;
+  border: 1px solid rgba(216,189,123,.18);
+  background: linear-gradient(90deg, rgba(8,21,34,.72), rgba(8,21,34,.18));
+  clip-path: var(--ui-notch);
+}
+.queue-card, .found-card, .draft-center-body, .draft-preview {
+  border-color: rgba(119,182,207,.2);
+  background: radial-gradient(ellipse at 50% 0%, rgba(25,214,205,.08), transparent 56%),
+    linear-gradient(160deg, rgba(12,31,45,.93), rgba(3,11,20,.98));
+  box-shadow: 0 24px 58px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.05);
+  clip-path: var(--ui-notch);
+}
+.queue-progress {
+  border-color: rgba(25,214,205,.3);
+  background: linear-gradient(90deg, rgba(25,214,205,.16), rgba(25,214,205,.02));
+}
+.queue-found { z-index: 1200; pointer-events: auto; }
+.queue-found .found-card, .queue-found .found-card button { pointer-events: auto; }
+.queue-found .found-card button:focus-visible {
+  outline: 2px solid var(--ui-teal-hi);
+  outline-offset: 3px;
+}
+.draft-layout {
+  width: min(1720px,100%);
+  grid-template-columns: 248px minmax(0,1fr) 248px;
+  gap: 18px;
+  padding: 18px clamp(14px,2.8vw,40px) 24px;
+}
+.draft-own-team, .draft-other-teams { padding: 14px; }
+.draft-toolbar {
+  padding: 10px;
+  border-color: rgba(119,182,207,.18);
+  background: rgba(4,14,24,.72);
+  clip-path: var(--ui-notch);
+}
+.draft-grid { gap: 8px; }
+.draft-cell {
+  border-color: rgba(119,182,207,.22);
+  background: linear-gradient(165deg, rgba(16,35,52,.9), rgba(4,13,23,.96));
+}
+.draft-cell:hover {
+  border-color: var(--ui-teal-hi);
+  box-shadow: 0 0 0 1px rgba(25,214,205,.24), 0 12px 26px rgba(0,0,0,.46);
+  transform: translateY(-2px);
+}
+.draft-cell.is-preview {
+  border-color: var(--ui-gold-hi);
+  box-shadow: 0 0 0 1px rgba(216,189,123,.5), 0 0 26px rgba(216,189,123,.2);
+}
+
+/* 战备与商店 */
+.prep-grid {
+  gap: 20px;
+  width: min(1680px,100%);
+  padding: 22px clamp(18px,3vw,44px) 18px;
+}
+.prep-squad { padding: 16px; }
+.prep-tab {
+  border-color: rgba(119,182,207,.18);
+  background: linear-gradient(180deg, rgba(15,36,52,.8), rgba(3,12,20,.92));
+}
+.prep-tab.is-active {
+  border-color: var(--ui-gold-hi);
+  background: linear-gradient(180deg, rgba(216,189,123,.2), rgba(216,189,123,.05));
+  color: var(--ui-gold-hi);
+  box-shadow: 0 0 18px rgba(216,189,123,.14);
+}
+.prep-stage { padding: clamp(18px,2.4vw,32px); }
+.aug-card, .prismatic-card, .vote-card {
+  border-color: rgba(216,189,123,.32);
+  box-shadow: 0 18px 38px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.aug-card:hover, .prismatic-card:hover, .vote-card:hover {
+  box-shadow: 0 24px 48px rgba(0,0,0,.5), 0 0 26px rgba(25,214,205,.14);
+  transform: translateY(-4px);
+}
+.shop-launcher {
+  border-color: var(--ui-gold) !important;
+  background: linear-gradient(110deg, rgba(23,50,66,.96), rgba(4,15,25,.98)) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.5), 0 0 24px rgba(216,189,123,.16) !important;
+}
+.shop-launcher:hover {
+  border-color: var(--ui-gold-hi) !important;
+  box-shadow: 0 18px 40px rgba(0,0,0,.58), 0 0 32px rgba(216,189,123,.3) !important;
+  transform: translateY(-2px);
+}
+.shop-app { background: rgba(1,6,12,.86) !important; backdrop-filter: blur(10px); }
+.shop-app-shell {
+  border-color: rgba(216,189,123,.6) !important;
+  background: radial-gradient(ellipse at 50% -8%, rgba(25,214,205,.12), transparent 48%),
+    linear-gradient(175deg, #0b2232 0%, #020a13 100%) !important;
+  box-shadow: 0 32px 100px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+
+/* 战斗 HUD */
+.battle-header { min-height: 64px; padding-inline: clamp(14px,2.8vw,42px); }
+.bt-team {
+  min-height: 32px;
+  border-color: rgba(119,182,207,.2);
+  background: rgba(4,14,24,.66);
+}
+.bt-team.is-player {
+  border-color: rgba(216,189,123,.52);
+  background: rgba(216,189,123,.1);
+  color: var(--ui-gold-hi);
+}
+.battle-stage {
+  grid-template-columns: minmax(220px,300px) minmax(320px,1fr) minmax(220px,300px);
+  gap: clamp(10px,1.5vw,22px);
+  width: min(1720px,100%);
+  padding: 14px clamp(14px,2.8vw,42px) 10px;
+}
+.hero-card {
+  border-color: rgba(119,182,207,.22);
+  background: linear-gradient(160deg, rgba(12,28,43,.9), rgba(3,10,18,.98));
+  box-shadow: 0 14px 30px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.05);
+  clip-path: var(--ui-notch);
+}
+.hero-card.is-player {
+  border-color: rgba(216,189,123,.68);
+  box-shadow: 0 0 0 1px rgba(216,189,123,.2), 0 14px 32px rgba(0,0,0,.46),
+    0 0 22px rgba(216,189,123,.1);
+}
+.hero-card.is-ally { border-color: rgba(25,214,205,.42); }
+.hero-card.is-enemy { border-color: rgba(232,117,132,.36); }
+.hero-card.is-enemy:hover {
+  border-color: #ff87a0;
+  box-shadow: 0 0 0 1px rgba(255,135,160,.36), 0 16px 34px rgba(0,0,0,.48),
+    0 0 24px rgba(255,92,157,.18);
+  transform: translateX(-3px) translateY(-2px);
+}
+.hero-card.is-target {
+  border-color: #ff76ad;
+  box-shadow: 0 0 0 2px rgba(255,118,173,.48), 0 0 34px rgba(255,92,157,.26);
+}
+.battle-center {
+  border-color: rgba(119,182,207,.16);
+  background: radial-gradient(ellipse at 50% 34%, rgba(25,214,205,.08), transparent 58%),
+    linear-gradient(180deg, rgba(5,17,28,.22), rgba(2,8,14,.62));
+  box-shadow: inset 0 0 120px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.03);
+  clip-path: var(--ui-notch);
+}
+.center-core {
+  border-color: rgba(216,189,123,.82);
+  background: radial-gradient(circle, rgba(21,82,91,.86), rgba(3,12,20,.96));
+  box-shadow: 0 0 48px rgba(25,214,205,.22), inset 0 0 24px rgba(216,189,123,.16);
+}
+.turn-banner {
+  margin-top: 10%;
+  font-size: clamp(24px,2.6vw,38px);
+  text-shadow: 0 4px 30px rgba(0,0,0,.74), 0 0 24px rgba(216,189,123,.16);
+}
+.combat-log {
+  border-top-color: rgba(119,182,207,.14);
+  background: linear-gradient(180deg, transparent, rgba(2,8,14,.62) 30%);
+}
+.handbar {
+  grid-template-columns: 236px minmax(0,1fr) 286px;
+  gap: 18px;
+  height: 224px;
+  padding-inline: clamp(14px,2.8vw,42px);
+  border-top-color: rgba(216,189,123,.46);
+  background: radial-gradient(ellipse at 50% 0%, rgba(25,214,205,.1), transparent 58%),
+    linear-gradient(180deg, rgba(7,20,33,.98), rgba(2,8,14,.99));
+  box-shadow: 0 -20px 54px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.hand-status, .hand-actions {
+  padding: 14px;
+  border: 1px solid rgba(119,182,207,.16);
+  background: rgba(4,14,24,.48);
+  clip-path: var(--ui-notch);
+}
+.hand { gap: clamp(6px,.75vw,11px); padding-inline: 6px; }
+.hand > .hand-slot { min-width: clamp(100px,8.4vw,144px); }
+.ability-card {
+  height: 198px;
+  border-color: rgba(119,182,207,.32);
+  background: linear-gradient(165deg, #17344a 0%, #071521 72%, #020a12 100%);
+  box-shadow: 0 10px 24px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.hand-slot.is-playable .ability-card {
+  border-color: rgba(216,189,123,.62);
+  box-shadow: 0 12px 28px rgba(0,0,0,.54), 0 0 18px rgba(25,214,205,.13),
+    inset 0 1px 0 rgba(255,255,255,.12);
+}
+.ability-card:hover:not(:disabled) {
+  border-color: var(--ui-gold-hi);
+  box-shadow: 0 18px 34px rgba(0,0,0,.62), 0 0 26px rgba(216,189,123,.26),
+    inset 0 0 18px rgba(25,214,205,.08);
+  transform: translateY(-11px) scale(1.02);
+}
+.hand-actions .btn-basic {
+  min-height: 50px;
+  border-color: rgba(216,189,123,.32);
+  background: linear-gradient(100deg, rgba(216,189,123,.12), rgba(7,18,29,.82));
+}
+.hand-actions .btn-basic:hover:not(:disabled) {
+  border-color: var(--ui-gold-hi);
+  background: linear-gradient(100deg, rgba(216,189,123,.2), rgba(8,26,39,.92));
+  box-shadow: 0 0 18px rgba(216,189,123,.15);
+}
+.hand-actions .end-turn { min-height: 52px; }
+
+/* 结算 */
+.result-layout {
+  width: min(1480px,100%);
+  grid-template-columns: minmax(0,1fr) 390px;
+  gap: clamp(36px,7vw,110px);
+}
+.result-main h1 { font-size: clamp(48px,6vw,82px); }
+.result-badge {
+  border-color: var(--ui-gold-hi);
+  background: radial-gradient(circle, rgba(25,214,205,.18), rgba(3,12,20,.84));
+  box-shadow: 0 0 54px rgba(25,214,205,.15), inset 0 0 22px rgba(216,189,123,.16);
+}
+
+@media (max-width: 1220px) {
+  .home-layout, .room-layout { grid-template-columns: minmax(0,1fr) 290px; }
+  .draft-layout { grid-template-columns: 210px minmax(0,1fr) 210px; }
+  .handbar { grid-template-columns: 198px minmax(0,1fr) 250px; }
+}
+
+/* 1366×768 是客户端最常见的笔记本窗口。保留大屏布局，同时让主视觉与
+   战斗 HUD 的文字保持完整，避免标题、属性值和操作按钮被压成窄列。 */
+@media (min-width: 1021px) and (max-width: 1440px) {
+  .mode-hero {
+    grid-template-columns: minmax(0, 1fr) 190px;
+    gap: 12px;
+  }
+  .mode-hero-copy {
+    max-width: none;
+    padding: 30px 10px 28px 32px;
+  }
+  .mode-hero-copy h1 {
+    max-width: none;
+    font-size: clamp(42px, 4.1vw, 58px);
+    letter-spacing: .045em;
+    white-space: nowrap;
+  }
+  .mode-hero-sub {
+    max-width: 520px;
+    font-size: 13px;
+  }
+  .mode-hero-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .mode-hero-actions .btn-gold {
+    min-width: 174px;
+  }
+  .mode-hero-actions .btn-ghost {
+    min-width: 84px;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .mode-hero-roster {
+    margin-right: 10px;
+    padding: 10px;
+  }
+
+  #screen-battle .battle-stats-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1px 4px;
+  }
+  #screen-battle .battle-stats-head b { grid-area: 1 / 1; }
+  #screen-battle .battle-stats-head .battle-stats-hp {
+    grid-area: 1 / 2;
+    text-align: right;
+  }
+  #screen-battle .battle-stats-head .battle-stats-mp {
+    grid-area: 2 / 1;
+    text-align: left;
+  }
+  #screen-battle .battle-stats-head em {
+    grid-area: 2 / 2;
+    text-align: right;
+  }
+  #screen-battle .battle-stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px 3px;
+  }
+  #screen-battle .battle-stat-cell {
+    padding: 1px 3px;
+  }
+  #screen-battle .battle-stat-cell small {
+    font-size: 9px;
+    line-height: 1.12;
+  }
+  #screen-battle .battle-stat-cell b {
+    font-size: 11px;
+    line-height: 1.12;
+  }
+}
+
+@media (max-width: 980px) {
+  .screen-home { padding-left: 68px; }
+  .client-rail { width: 68px; }
+  .home-layout, .room-layout, .result-layout { grid-template-columns: minmax(0,1fr); }
+  .home-side, .room-side, .result-side { position: static; height: auto; }
+  .mode-hero-copy { max-width: 80%; }
+  .draft-layout { grid-template-columns: 1fr; overflow-y: auto; }
+  .battle-stage { grid-template-columns: 190px minmax(260px,1fr) 190px; }
+  .handbar { grid-template-columns: 180px minmax(0,1fr) 220px; gap: 10px; }
+}
+@media (max-width: 720px) {
+  .login-main { grid-template-columns: 1fr; gap: 22px; padding-bottom: 24px; }
+  .login-copy { display: none; }
+  .login-panel { width: min(100%,460px); margin: 0 auto; }
+  .client-topbar { padding-inline: 12px; }
+  .client-nav-right .currency, .store-top-btn { display: none; }
+  .mode-hero { min-height: 410px; }
+  .mode-hero-copy { max-width: 100%; padding: 28px 22px; }
+  .battle-stage { grid-template-columns: 1fr; overflow-y: auto; }
+  .team-column { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .hero-card { min-height: 160px; }
+  .battle-center { min-height: 360px; }
+  .handbar { height: auto; grid-template-columns: 1fr; gap: 10px; padding-block: 10px; }
+  .hand { overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+  }
+}

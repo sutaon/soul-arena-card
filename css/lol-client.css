@@ -1,0 +1,1906 @@
+/* ==========================================================================
+   斗魂牌局 · SOUL ARENA — 英雄联盟海克斯科技 × 卡牌构筑统一视觉层
+   设计语言：
+   - 海克斯深蓝黑基底 (#010a13 / #091428 / #0a1428) + 锻造鎏金描边 (#785a28 → #c8aa6e → #f0e6d2)
+   - 符文青光点缀 (#0ac8b9 / #0397ab) + 羊皮纸主字色 (#f0e6d2)
+   - 客户端经典「PLAY 开始游戏」盾徽、双轨客户端导航、对局已找到 18 人脉冲光环
+   - 选人动态背景立绘、战备海克斯强化卡（LoR / 竞技场卡牌质感）、3v3 战斗实体手牌扇面与快捷键角标
+   ========================================================================== */
+
+:root {
+  --lol-navy-0: #010a13;
+  --lol-navy-1: #06111e;
+  --lol-navy-2: #0a1626;
+  --lol-navy-3: #102033;
+  --lol-teal-dark: #0a323c;
+  --lol-teal: #0ac8b9;
+  --lol-teal-bright: #5ce8dd;
+  --lol-gold-dark: #463714;
+  --lol-gold-edge: #785a28;
+  --lol-gold: #c8aa6e;
+  --lol-gold-bright: #f0e6d2;
+  --lol-gold-hi: #fff3cf;
+  --lol-muted: #a09b8c;
+  --lol-faint: #677688;
+  --lol-crimson: #c84b58;
+  --lol-prismatic: #d59bff;
+  --lol-border-gold: 1px solid rgba(200, 170, 110, 0.42);
+  --lol-border-frame: 1px solid rgba(120, 90, 40, 0.72);
+  --lol-panel-bg:
+    radial-gradient(ellipse at 50% 0%, rgba(10, 200, 185, 0.06), transparent 60%),
+    linear-gradient(175deg, rgba(14, 28, 44, 0.94) 0%, rgba(4, 12, 22, 0.97) 100%);
+  --lol-gold-btn: linear-gradient(180deg, #e7cc88 0%, #c89b3c 52%, #9a7026 100%);
+  --lol-gold-btn-hover: linear-gradient(180deg, #f8e5b0 0%, #dfb558 52%, #b78935 100%);
+  --lol-teal-btn: linear-gradient(180deg, #1b697a 0%, #0d4554 55%, #072d38 100%);
+  --lol-card-shadow: 0 14px 36px rgba(0, 0, 0, 0.56);
+}
+
+/* ==========================================================================
+   1. 全局海克斯控件：按钮、切角边框、表单与弹框
+   ========================================================================== */
+body {
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(10, 88, 108, 0.28), transparent 56%),
+    radial-gradient(ellipse at 100% 100%, rgba(120, 90, 40, 0.14), transparent 50%),
+    #010a13;
+  color: var(--lol-gold-bright);
+}
+
+.eyebrow {
+  color: var(--lol-gold);
+  letter-spacing: 0.24em;
+}
+
+.brand-mark {
+  border-color: var(--lol-gold);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(240, 230, 210, 0.26), transparent 55%),
+    linear-gradient(145deg, rgba(200, 170, 110, 0.24), rgba(10, 50, 60, 0.45));
+  box-shadow:
+    inset 0 0 14px rgba(200, 170, 110, 0.22),
+    0 0 18px rgba(10, 200, 185, 0.14);
+}
+
+/* 主按钮：英雄联盟客户端锻造金边 + 符文反光 */
+.btn {
+  border: 1px solid rgba(120, 90, 40, 0.72);
+  background: linear-gradient(180deg, rgba(20, 36, 52, 0.9), rgba(7, 15, 24, 0.95));
+  color: var(--lol-gold-bright);
+  box-shadow: inset 0 1px 0 rgba(240, 230, 210, 0.08);
+  transition:
+    transform 0.18s var(--ease),
+    border-color 0.18s,
+    box-shadow 0.22s,
+    background 0.2s,
+    color 0.18s,
+    filter 0.18s;
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid rgba(240, 230, 210, 0.07);
+  pointer-events: none;
+  clip-path: inherit;
+}
+
+.btn-gold {
+  border: 1px solid #f0d797;
+  background: var(--lol-gold-btn);
+  color: #0b1118;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 0 rgba(255, 245, 214, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(120, 90, 40, 0.9),
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    0 0 22px rgba(200, 155, 60, 0.22),
+    inset 0 1px 0 rgba(255, 248, 224, 0.6);
+}
+
+.btn-gold::before {
+  border-color: rgba(255, 248, 224, 0.36);
+}
+
+.btn-gold:hover:not(:disabled) {
+  background: var(--lol-gold-btn-hover);
+  border-color: #fff3cf;
+  box-shadow:
+    0 0 0 1px #e7cc88,
+    0 12px 30px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(230, 193, 90, 0.36),
+    inset 0 1px 0 rgba(255, 250, 235, 0.8);
+  transform: translateY(-1px);
+}
+
+.btn-gold:active:not(:disabled) {
+  transform: translateY(0);
+  filter: brightness(0.96);
+}
+
+.btn-ghost {
+  border: 1px solid rgba(200, 170, 110, 0.34);
+  background: linear-gradient(180deg, rgba(16, 30, 44, 0.82), rgba(5, 13, 22, 0.9));
+  color: #d6cbb5;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--lol-gold);
+  background: linear-gradient(180deg, rgba(28, 48, 66, 0.92), rgba(10, 22, 34, 0.95));
+  color: var(--lol-gold-hi);
+  box-shadow: 0 0 16px rgba(200, 170, 110, 0.16);
+}
+
+.icon-btn {
+  border: 1px solid rgba(200, 170, 110, 0.44);
+  background: radial-gradient(circle at 30% 30%, rgba(28, 52, 68, 0.9), rgba(4, 12, 20, 0.95));
+  color: var(--lol-gold);
+  box-shadow: inset 0 1px 0 rgba(240, 230, 210, 0.12);
+}
+
+.icon-btn:hover {
+  border-color: var(--lol-gold-hi);
+  color: var(--lol-gold-hi);
+  box-shadow: 0 0 14px rgba(200, 170, 110, 0.3);
+}
+
+.chip {
+  border: 1px solid rgba(200, 170, 110, 0.28);
+  background: rgba(3, 14, 24, 0.72);
+  color: #bfb5a0;
+}
+
+.chip.gold {
+  border-color: rgba(200, 170, 110, 0.62);
+  background: linear-gradient(180deg, rgba(72, 54, 22, 0.62), rgba(24, 18, 8, 0.82));
+  color: var(--lol-gold-hi);
+}
+
+.toast {
+  border: 1px solid var(--lol-gold);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(10, 200, 185, 0.14), transparent 70%),
+    rgba(4, 14, 24, 0.96);
+  color: var(--lol-gold-bright);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.62), 0 0 22px rgba(200, 170, 110, 0.15);
+}
+
+.modal-card {
+  border: 1px solid rgba(200, 170, 110, 0.62);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(10, 200, 185, 0.14), transparent 55%),
+    linear-gradient(170deg, #0d1d2e 0%, #030b14 100%);
+  box-shadow:
+    0 28px 90px rgba(0, 0, 0, 0.75),
+    inset 0 0 0 1px rgba(240, 230, 210, 0.06);
+}
+
+.modal-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lol-gold-hi), transparent);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   2. LOGIN — Riot / LoL 客户端分栏登录（左全画幅英雄视觉 · 右海克斯认证面板）
+   ========================================================================== */
+.screen-login {
+  background: #010a13;
+}
+
+.login-copy {
+  animation-duration: 0.42s;
+  animation-delay: 0.04s;
+}
+
+.login-panel {
+  animation-duration: 0.42s;
+  animation-delay: 0.08s;
+}
+
+.login-art {
+  background-position: 42% 18%;
+  filter: saturate(0.95) brightness(0.84) contrast(1.04);
+}
+
+.login-art-shade {
+  background:
+    radial-gradient(ellipse at 52% 42%, transparent 0%, rgba(1, 10, 19, 0.16) 44%, rgba(1, 10, 19, 0.86) 100%),
+    linear-gradient(90deg, rgba(1, 10, 19, 0.92) 0%, rgba(1, 10, 19, 0.45) 36%, rgba(1, 10, 19, 0.12) 60%, rgba(1, 10, 19, 0.92) 100%),
+    linear-gradient(0deg, rgba(1, 10, 19, 0.96) 0%, transparent 28%, rgba(1, 10, 19, 0.56) 100%);
+}
+
+.login-hex {
+  opacity: 0.3;
+  background-image:
+    linear-gradient(30deg, rgba(200, 170, 110, 0.11) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(200, 170, 110, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 200, 185, 0.06) 1px, transparent 1px);
+}
+
+.login-hex::after {
+  border-color: rgba(200, 170, 110, 0.18);
+  box-shadow:
+    0 0 0 42px rgba(200, 170, 110, 0.03),
+    0 0 0 118px rgba(10, 200, 185, 0.025),
+    inset 0 0 90px rgba(10, 200, 185, 0.08);
+}
+
+.login-header {
+  border-bottom: 1px solid rgba(200, 170, 110, 0.14);
+  background: linear-gradient(180deg, rgba(1, 10, 19, 0.8), transparent);
+}
+
+.mode-pill {
+  border-color: rgba(200, 170, 110, 0.48);
+  background: linear-gradient(90deg, rgba(10, 50, 60, 0.72), rgba(4, 14, 24, 0.72));
+  color: var(--lol-gold-bright);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+.login-copy h1 {
+  color: var(--lol-gold-bright);
+  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.72), 0 0 40px rgba(200, 170, 110, 0.14);
+}
+
+.login-metrics {
+  padding: 14px 18px;
+  border: 1px solid rgba(200, 170, 110, 0.22);
+  background: linear-gradient(90deg, rgba(4, 16, 28, 0.78), rgba(4, 16, 28, 0.42));
+  backdrop-filter: blur(8px);
+  width: fit-content;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.login-metrics b {
+  color: var(--lol-gold-hi);
+  font-family: var(--numeric);
+  font-weight: 600;
+}
+
+/* 登录页英雄技能牌扇形预览（强化「英雄联盟 × 卡牌」身份识别） */
+.login-cards-showcase {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+  pointer-events: none;
+}
+
+.login-mini-card {
+  position: relative;
+  display: grid;
+  width: 112px;
+  gap: 4px;
+  padding: 8px 8px 9px;
+  border: 1px solid rgba(200, 170, 110, 0.44);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(10, 200, 185, 0.16), transparent 62%),
+    linear-gradient(170deg, rgba(16, 32, 48, 0.94), rgba(3, 10, 18, 0.98));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 243, 207, 0.16);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+
+.login-mini-card.is-left {
+  transform: rotate(-4deg) translateY(4px);
+}
+
+.login-mini-card.is-mid {
+  z-index: 2;
+  border-color: var(--lol-gold-hi);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 118, 176, 0.22), transparent 62%),
+    linear-gradient(170deg, rgba(36, 22, 42, 0.95), rgba(6, 11, 20, 0.98));
+  transform: translateY(-4px);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65), 0 0 22px rgba(230, 193, 90, 0.22);
+}
+
+.login-mini-card.is-right {
+  transform: rotate(4deg) translateY(4px);
+}
+
+.login-mini-card em {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border: 1px solid rgba(200, 170, 110, 0.65);
+  border-radius: 50%;
+  background: rgba(2, 10, 19, 0.88);
+  color: var(--lol-gold-hi);
+  font-family: var(--numeric);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.login-mini-card img {
+  width: 40px;
+  height: 40px;
+  margin: 2px auto 2px;
+  border: 1px solid rgba(200, 170, 110, 0.55);
+  object-fit: cover;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+}
+
+.login-mini-card b {
+  color: var(--lol-gold-bright);
+  font-family: var(--serif);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.login-mini-card small {
+  color: #8bc8d8;
+  font-size: 8.5px;
+  text-align: center;
+}
+
+@media (max-width: 860px) {
+  .login-cards-showcase {
+    display: none;
+  }
+}
+
+.login-panel {
+  border: 1px solid rgba(200, 170, 110, 0.56);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(10, 200, 185, 0.14), transparent 52%),
+    linear-gradient(168deg, rgba(11, 24, 38, 0.96) 0%, rgba(2, 10, 18, 0.98) 100%);
+  box-shadow:
+    0 34px 96px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(10, 200, 185, 0.08),
+    inset 0 1px 0 rgba(240, 230, 210, 0.14);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+}
+
+.login-panel::before {
+  inset: 8px;
+  border-color: rgba(200, 170, 110, 0.16);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.login-panel::after {
+  left: 26px;
+  right: 26px;
+  width: auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lol-gold-hi), var(--lol-teal), transparent);
+}
+
+.login-tabs {
+  border: 1px solid rgba(200, 170, 110, 0.24);
+  background: rgba(1, 9, 17, 0.8);
+}
+
+.login-tab {
+  color: var(--lol-muted);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  transition: color 0.18s, background 0.18s, border-color 0.18s;
+}
+
+.login-tab.is-active {
+  border-color: rgba(200, 170, 110, 0.6);
+  background: linear-gradient(180deg, rgba(72, 54, 22, 0.75), rgba(20, 17, 10, 0.88));
+  color: var(--lol-gold-hi);
+  box-shadow: inset 0 -2px 0 var(--lol-gold);
+}
+
+.field-box {
+  border: 1px solid rgba(120, 90, 40, 0.56);
+  background: linear-gradient(180deg, rgba(2, 10, 18, 0.92), rgba(5, 16, 26, 0.86));
+}
+
+.field-box:focus-within {
+  border-color: var(--lol-gold);
+  box-shadow: 0 0 0 2px rgba(200, 170, 110, 0.18), 0 0 18px rgba(10, 200, 185, 0.12);
+}
+
+.login-region {
+  border-top-color: rgba(200, 170, 110, 0.18);
+  color: var(--lol-muted);
+}
+
+.login-region .ping {
+  color: var(--lol-teal-bright);
+  font-family: var(--numeric);
+}
+
+.login-footer {
+  border-top: 1px solid rgba(200, 170, 110, 0.1);
+  background: rgba(1, 8, 15, 0.52);
+}
+
+/* ==========================================================================
+   3. HOME — 英雄联盟桌面客户端骨架
+   左侧导航轨道 + PLAY 盾徽 · 顶部主标签栏 · 中央斗魂主卡 + 模式矩阵 · 右侧社交好友栏 · 底部小队栏
+   ========================================================================== */
+.screen-home {
+  background: #010a13;
+}
+
+.home-art {
+  opacity: 0.46;
+  filter: saturate(0.92) brightness(0.68);
+}
+
+.home-art-shade {
+  background:
+    radial-gradient(ellipse at 56% 36%, transparent 0%, rgba(1, 10, 19, 0.34) 44%, rgba(1, 10, 19, 0.95) 92%),
+    linear-gradient(90deg, #010a13 0%, rgba(1, 10, 19, 0.88) 28%, rgba(1, 10, 19, 0.24) 60%, rgba(1, 10, 19, 0.82) 100%),
+    linear-gradient(0deg, #010a13 0%, transparent 26%, rgba(1, 10, 19, 0.62) 100%);
+}
+
+/* 左侧客户端轨道 */
+.client-rail {
+  border-right: 1px solid rgba(200, 170, 110, 0.28);
+  background:
+    linear-gradient(180deg, rgba(7, 22, 36, 0.98) 0%, rgba(1, 10, 19, 0.99) 55%, rgba(2, 13, 22, 0.99) 100%);
+  box-shadow: 6px 0 28px rgba(0, 0, 0, 0.62), inset -1px 0 0 rgba(240, 230, 210, 0.04);
+}
+
+.rail-brand {
+  height: 66px;
+  border-bottom: 1px solid rgba(200, 170, 110, 0.22);
+}
+
+/* 左侧 PLAY 海克斯盾徽按钮（LoL 客户端标志性元素） */
+.rail-play-wrap {
+  padding: 12px 8px 10px;
+  border-bottom: 1px solid rgba(200, 170, 110, 0.16);
+}
+
+/* 顶栏已有 LoL 经典 PLAY 盾徽，左侧栏保留精炼导航图标避免双 PLAY 视觉重复 */
+@media (min-width: 721px) {
+  .rail-play-wrap {
+    display: none;
+  }
+}
+
+.lol-play-btn {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 4px 9px;
+  border: 1px solid rgba(10, 200, 185, 0.72);
+  background:
+    radial-gradient(circle at 50% 24%, rgba(92, 232, 221, 0.28), transparent 64%),
+    linear-gradient(180deg, #104959 0%, #072834 60%, #031721 100%);
+  color: var(--lol-gold-bright);
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  box-shadow:
+    0 0 18px rgba(10, 200, 185, 0.24),
+    inset 0 1px 0 rgba(160, 248, 240, 0.42);
+  transition: transform 0.18s var(--ease), border-color 0.2s, box-shadow 0.2s, filter 0.2s;
+}
+
+.lol-play-btn:hover {
+  border-color: var(--lol-gold-hi);
+  background:
+    radial-gradient(circle at 50% 24%, rgba(240, 230, 210, 0.34), transparent 66%),
+    linear-gradient(180deg, #1a6778 0%, #0c3d4d 60%, #05222e 100%);
+  box-shadow:
+    0 0 24px rgba(10, 200, 185, 0.42),
+    0 0 12px rgba(200, 170, 110, 0.35),
+    inset 0 1px 0 rgba(255, 248, 224, 0.6);
+  transform: translateY(-1px);
+}
+
+.lol-play-emblem {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--lol-gold);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #245f70, #051b26);
+  color: var(--lol-gold-hi);
+  box-shadow: 0 0 12px rgba(10, 200, 185, 0.36);
+}
+
+.lol-play-emblem svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  transform: translateX(1px);
+}
+
+.lol-play-label {
+  color: var(--lol-gold-hi);
+  font-family: var(--serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.lol-play-btn small {
+  color: #8ee5df;
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.client-nav-links {
+  padding-top: 6px;
+}
+
+.nav-link {
+  height: 68px;
+  color: #8a95a3;
+}
+
+.nav-link:hover {
+  color: var(--lol-gold-bright);
+  background: linear-gradient(90deg, rgba(200, 170, 110, 0.1), transparent 85%);
+}
+
+.nav-link.is-active {
+  color: var(--lol-gold-hi);
+  background: linear-gradient(90deg, rgba(200, 170, 110, 0.2), rgba(10, 200, 185, 0.04) 70%, transparent);
+}
+
+.nav-link.is-active::after {
+  width: 3px;
+  background: linear-gradient(180deg, var(--lol-gold-hi), var(--lol-gold));
+  box-shadow: 0 0 14px rgba(230, 193, 90, 0.8);
+}
+
+/* 客户端顶栏：LoL 客户端标准顶部导航条（PLAY 按钮 + 主页 / 大厅 / 图鉴 / 规则 + 货币 + 召唤师徽章） */
+.client-topbar {
+  height: 66px;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 0 clamp(18px, 3.2vw, 44px);
+  border-bottom: 1px solid rgba(200, 170, 110, 0.3);
+  background:
+    linear-gradient(180deg, rgba(9, 25, 40, 0.94) 0%, rgba(2, 11, 20, 0.9) 100%);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(240, 230, 210, 0.05);
+  backdrop-filter: blur(14px);
+}
+
+.client-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--lol-teal) 0%, var(--lol-gold) 24%, rgba(200, 170, 110, 0.18) 68%, var(--lol-gold) 100%);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.lol-top-tabs {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lol-top-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.lol-top-play {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  margin-right: 12px;
+  padding: 0 20px 0 6px;
+  border: 1px solid rgba(10, 200, 185, 0.85);
+  background:
+    linear-gradient(95deg, rgba(16, 108, 122, 0.95) 0%, rgba(10, 52, 66, 0.96) 62%, rgba(5, 24, 36, 0.98) 100%);
+  color: var(--lol-gold-hi);
+  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+  box-shadow:
+    0 0 20px rgba(10, 200, 185, 0.28),
+    inset 0 1px 0 rgba(160, 250, 242, 0.45);
+  transition: transform 0.16s var(--ease), border-color 0.18s, box-shadow 0.2s, filter 0.18s;
+}
+
+.lol-top-play:hover {
+  border-color: var(--lol-gold-hi);
+  box-shadow:
+    0 0 24px rgba(10, 200, 185, 0.45),
+    0 0 14px rgba(230, 193, 90, 0.3);
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.lol-top-play-badge {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--lol-gold);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2a7c8c, #041c27);
+  color: var(--lol-gold-hi);
+  font-size: 11px;
+  box-shadow: 0 0 10px rgba(10, 200, 185, 0.45);
+}
+
+.lol-top-play b {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--lol-gold-hi);
+}
+
+.lol-top-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 100%;
+  padding: 0 14px;
+  color: #a49f90;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition: color 0.18s, background 0.18s;
+}
+
+.lol-top-tab:hover {
+  color: var(--lol-gold-bright);
+  background: linear-gradient(180deg, rgba(200, 170, 110, 0.08), transparent);
+}
+
+.lol-top-tab.is-active {
+  color: var(--lol-gold-hi);
+  background: linear-gradient(180deg, rgba(200, 170, 110, 0.14), rgba(10, 200, 185, 0.04));
+}
+
+.lol-top-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--lol-gold-hi), transparent);
+  box-shadow: 0 0 12px rgba(230, 193, 90, 0.8);
+}
+
+.codex-top-entry {
+  margin-right: 0;
+  margin-left: auto;
+  min-height: 36px;
+  padding: 3px 12px 3px 4px;
+}
+
+.client-nav-right {
+  margin-left: 4px;
+  gap: 12px;
+}
+
+.currency {
+  padding: 5px 10px;
+  border: 1px solid rgba(200, 170, 110, 0.2);
+  background: rgba(2, 11, 20, 0.66);
+  color: var(--lol-gold-bright);
+  font-family: var(--numeric);
+  font-size: 12px;
+}
+
+.profile-chip {
+  padding: 4px 12px 4px 5px;
+  border: 1px solid rgba(200, 170, 110, 0.42);
+  background: linear-gradient(110deg, rgba(24, 38, 54, 0.88), rgba(6, 15, 25, 0.92));
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+.profile-chip img {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--lol-gold);
+  box-shadow: 0 0 12px rgba(200, 170, 110, 0.28);
+}
+
+.profile-chip b {
+  color: var(--lol-gold-bright);
+  font-size: 12px;
+}
+
+.profile-chip small {
+  color: var(--lol-gold);
+  font-size: 9.5px;
+}
+
+/* 主页主视觉 Hero：斗魂竞技场海克斯金框 + 符文卡池角标 */
+.mode-hero {
+  border: 1px solid rgba(200, 170, 110, 0.5);
+  background: #040d18;
+  box-shadow:
+    0 24px 66px rgba(0, 0, 0, 0.64),
+    inset 0 0 0 1px rgba(240, 230, 210, 0.06);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+
+.mode-hero::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 7px;
+  border: 1px solid rgba(200, 170, 110, 0.14);
+  pointer-events: none;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.mode-hero h1 {
+  color: var(--lol-gold-hi);
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.78), 0 0 28px rgba(200, 170, 110, 0.18);
+}
+
+.mode-hero-tags span {
+  border: 1px solid rgba(200, 170, 110, 0.34);
+  background: rgba(3, 14, 24, 0.76);
+  color: #dfd2b5;
+  font-size: 10.5px;
+  padding: 4px 10px;
+}
+
+.mode-hero-roster {
+  border: 1px solid rgba(200, 170, 110, 0.36);
+  background: linear-gradient(170deg, rgba(8, 22, 34, 0.86), rgba(2, 10, 19, 0.92));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.roster-faces img {
+  border: 1px solid rgba(200, 170, 110, 0.32);
+  cursor: pointer;
+}
+
+.roster-face-btn {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+}
+
+.roster-faces img:hover {
+  border-color: var(--lol-gold-hi);
+  box-shadow: 0 0 12px rgba(200, 170, 110, 0.35);
+}
+
+.mode-panel,
+.home-card {
+  border: 1px solid rgba(200, 170, 110, 0.28);
+  background: var(--lol-panel-bg);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(240, 230, 210, 0.05);
+}
+
+.mode-card {
+  border: 1px solid rgba(200, 170, 110, 0.22);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.mode-card.is-selected {
+  border-color: var(--lol-gold-hi);
+  box-shadow:
+    0 0 0 1px rgba(230, 193, 90, 0.65),
+    0 0 24px rgba(200, 170, 110, 0.22),
+    0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.mode-card.is-selected::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--lol-gold-hi), var(--lol-gold));
+}
+
+/* 社交好友栏（右侧栏仿 LoL 社交面板） */
+.friend-card {
+  border: 1px solid rgba(200, 170, 110, 0.32);
+  background: linear-gradient(180deg, rgba(6, 18, 30, 0.96), rgba(1, 10, 19, 0.98));
+}
+
+.friend-toolbar input {
+  border-color: rgba(120, 90, 40, 0.52);
+  background: rgba(1, 9, 17, 0.85);
+}
+
+.friend-tab {
+  border-color: rgba(120, 90, 40, 0.44);
+  background: rgba(4, 14, 24, 0.82);
+}
+
+.friend-tab.is-active {
+  border-color: var(--lol-gold-hi);
+  background: var(--lol-gold-btn);
+  color: #0b1118;
+}
+
+.friend-invite {
+  border-color: rgba(10, 200, 185, 0.65);
+  background: rgba(10, 50, 60, 0.55);
+  color: var(--lol-teal-bright);
+}
+
+.friend-invite:hover {
+  border-color: var(--lol-gold-hi);
+  background: var(--lol-gold-btn);
+  color: #0b1118;
+}
+
+/* 底部小队栏 */
+.party-bar {
+  border-top: 1px solid rgba(200, 170, 110, 0.36);
+  background: linear-gradient(180deg, rgba(6, 18, 30, 0.96), rgba(1, 9, 17, 0.99));
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.56);
+}
+
+.party-member {
+  border-color: rgba(200, 170, 110, 0.24);
+  background: linear-gradient(135deg, rgba(16, 30, 46, 0.82), rgba(4, 12, 22, 0.9));
+}
+
+.party-member.is-player {
+  border-color: rgba(200, 170, 110, 0.58);
+  background: linear-gradient(135deg, rgba(46, 36, 16, 0.72), rgba(7, 15, 25, 0.92));
+}
+
+.party-member.is-empty {
+  border-color: rgba(200, 170, 110, 0.28);
+}
+
+/* ==========================================================================
+   4. ROOM — 斗魂竞技场匹配准备大厅（海克斯科技金框 6 队棋盘 + 卡片式槽位）
+   ========================================================================== */
+.screen-room {
+  background: #010a13;
+}
+
+.room-header {
+  border-bottom: 1px solid rgba(200, 170, 110, 0.34);
+  background: linear-gradient(180deg, rgba(8, 24, 38, 0.94), rgba(2, 11, 20, 0.92));
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.44);
+}
+
+.room-summoner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid rgba(200, 170, 110, 0.38);
+  background: linear-gradient(110deg, rgba(22, 36, 52, 0.88), rgba(6, 15, 25, 0.94));
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px));
+  transition: border-color 0.18s, background 0.18s;
+}
+
+.room-summoner-pill:hover {
+  border-color: var(--lol-gold-hi);
+  background: linear-gradient(110deg, rgba(36, 52, 68, 0.94), rgba(10, 22, 34, 0.96));
+}
+
+.room-summoner-pill img {
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--lol-gold);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.room-summoner-pill b {
+  display: block;
+  color: var(--lol-gold-bright);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.room-summoner-pill small {
+  display: block;
+  color: var(--lol-gold);
+  font-size: 8.5px;
+  line-height: 1.2;
+}
+
+@media (max-width: 820px) {
+  .room-summoner-pill {
+    display: none;
+  }
+}
+
+.room-mode-glyph {
+  border-color: var(--lol-gold);
+  background: radial-gradient(circle, rgba(200, 170, 110, 0.24), rgba(10, 50, 60, 0.38));
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.room-journey {
+  border: 1px solid rgba(200, 170, 110, 0.42);
+  background: linear-gradient(95deg, rgba(16, 44, 56, 0.75), rgba(5, 16, 26, 0.9));
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.room-team-panel {
+  border: 1px solid rgba(200, 170, 110, 0.2);
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--team-color, #5ea7d8) 12%, transparent), transparent 62%),
+    linear-gradient(170deg, rgba(12, 24, 38, 0.94), rgba(3, 10, 18, 0.97));
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.room-team-panel.is-you {
+  border: 1px solid rgba(230, 193, 90, 0.76);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(230, 193, 90, 0.18), transparent 65%),
+    linear-gradient(165deg, rgba(36, 30, 16, 0.95), rgba(5, 12, 20, 0.98));
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.48),
+    0 0 26px rgba(200, 170, 110, 0.14),
+    inset 0 1px 0 rgba(255, 243, 207, 0.2);
+}
+
+.room-team-slot {
+  border-color: rgba(200, 170, 110, 0.18);
+  transition: border-color 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+
+.room-team-panel.is-you .room-team-slot:not(.is-empty):hover {
+  border-color: rgba(230, 193, 90, 0.72);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+}
+
+.room-team-slot-tag {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  left: 6px;
+  padding: 1px 7px;
+  border: 1px solid rgba(200, 170, 110, 0.56);
+  background: rgba(2, 10, 19, 0.82);
+  color: var(--lol-gold-hi);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.room-team-slot.is-friend .room-team-slot-tag {
+  border-color: rgba(95, 211, 122, 0.65);
+  color: #9ff0b2;
+}
+
+.room-team-slot.is-ai .room-team-slot-tag {
+  border-color: rgba(10, 200, 185, 0.55);
+  color: var(--lol-teal-bright);
+}
+
+/* 准备房间：空位按钮稍微更易点选，同时己方槽位卡片更有立体层次 */
+.room-team-slot-body {
+  padding: 6px 4px 2px;
+}
+
+.room-team-slot.is-player {
+  border-color: rgba(230, 193, 90, 0.72);
+  box-shadow: inset 0 0 22px rgba(230, 193, 90, 0.1);
+}
+
+.room-team-slot.is-player .room-team-slot-body b {
+  color: var(--lol-gold-hi);
+  font-size: 13px;
+}
+
+.room-team-slot.is-empty:hover {
+  border-color: rgba(200, 170, 110, 0.56);
+  background: rgba(10, 26, 38, 0.72);
+}
+
+.room-team-slot.is-empty:hover .room-team-plus {
+  border-color: var(--lol-gold);
+  color: var(--lol-gold-hi);
+}
+
+.room-ready {
+  border-color: rgba(10, 200, 185, 0.46);
+  background: linear-gradient(90deg, rgba(10, 50, 60, 0.62), rgba(3, 14, 22, 0.72));
+  color: var(--lol-teal-bright);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+/* ==========================================================================
+   5. QUEUE & MATCH FOUND — LoL 经典「寻找对局」双环脉冲与「对局已找到」准备环
+   ========================================================================== */
+.screen-queue {
+  background: #010a13;
+}
+
+.queue-rings .ring {
+  border-color: rgba(200, 170, 110, 0.28);
+}
+
+.queue-rings .r2 {
+  border-color: rgba(10, 200, 185, 0.34);
+}
+
+.queue-emblem {
+  border: 2px solid var(--lol-gold);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(18, 66, 78, 0.9), rgba(3, 12, 22, 0.96));
+  box-shadow:
+    0 0 60px rgba(10, 200, 185, 0.24),
+    0 0 28px rgba(200, 170, 110, 0.16),
+    inset 0 0 28px rgba(200, 170, 110, 0.14);
+}
+
+.queue-emblem b {
+  color: var(--lol-gold-hi);
+  font-family: var(--numeric);
+  font-size: 28px;
+}
+
+.queue-found {
+  background: radial-gradient(circle at 50% 46%, rgba(8, 36, 48, 0.86), rgba(1, 6, 12, 0.94));
+  animation-duration: 0.16s;
+}
+
+.found-card {
+  border: 1px solid rgba(200, 170, 110, 0.72);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(10, 200, 185, 0.22), transparent 56%),
+    linear-gradient(168deg, #0e2234 0%, #030b14 100%);
+  box-shadow:
+    0 34px 96px rgba(0, 0, 0, 0.82),
+    0 0 60px rgba(10, 200, 185, 0.16),
+    inset 0 0 0 1px rgba(240, 230, 210, 0.08),
+    inset 0 1px 0 rgba(255, 243, 207, 0.35);
+  animation: matchFoundPop 0.22s var(--ease) both;
+}
+
+@keyframes matchFoundPop {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.found-sigil {
+  border: 2px solid var(--lol-gold-hi);
+  background: radial-gradient(circle, #184e5e, #05131f);
+  box-shadow: 0 0 26px rgba(10, 200, 185, 0.45);
+}
+
+/* 对局已找到：带环形倒计时进度的 LoL 经典圆环 */
+.accept-count {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border: 2px solid rgba(200, 170, 110, 0.55);
+  background:
+    radial-gradient(circle at center, #061422 58%, transparent 59%),
+    conic-gradient(from -90deg, var(--lol-teal) 0%, var(--lol-gold-hi) var(--accept-pct, 100%), rgba(173, 197, 224, 0.12) var(--accept-pct, 100%) 100%);
+  color: var(--lol-gold-hi);
+  font-family: var(--numeric);
+  font-size: 30px;
+  font-weight: 700;
+  box-shadow: 0 0 28px rgba(10, 200, 185, 0.28);
+}
+
+.accept-player.is-ready {
+  border-color: rgba(10, 200, 185, 0.65);
+  background: rgba(10, 62, 70, 0.32);
+  color: #bdf7f0;
+}
+
+.accept-player.is-you {
+  border-color: var(--lol-gold);
+  background: rgba(200, 170, 110, 0.14);
+}
+
+/* ==========================================================================
+   6. DRAFT — 英雄联盟禁用/选人厅（动态英雄原画氛围 + 己方大槽位 + 禁用槽 + 技能卡预览）
+   ========================================================================== */
+.screen-draft {
+  position: relative;
+  background: #010a13;
+}
+
+.screen-draft::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-image: var(--draft-bg, none);
+  background-position: 50% 20%;
+  background-size: cover;
+  opacity: 0.22;
+  filter: saturate(0.85) blur(3px) brightness(0.65);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.screen-draft::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(10, 60, 74, 0.24), rgba(1, 10, 19, 0.88) 72%),
+    linear-gradient(180deg, rgba(1, 10, 19, 0.72), rgba(1, 10, 19, 0.96));
+  pointer-events: none;
+}
+
+.screen-draft > * {
+  position: relative;
+  z-index: 2;
+}
+
+.draft-header {
+  border-bottom: 1px solid rgba(200, 170, 110, 0.36);
+  background: linear-gradient(180deg, rgba(8, 24, 38, 0.94), rgba(2, 11, 20, 0.9));
+}
+
+.draft-phase {
+  padding: 5px 26px;
+  border-top: 1px solid rgba(200, 170, 110, 0.56);
+  border-bottom: 1px solid rgba(200, 170, 110, 0.56);
+  background: linear-gradient(180deg, rgba(18, 44, 58, 0.85), rgba(4, 14, 24, 0.92));
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
+
+.screen-draft[data-draft-step="ban"] .draft-phase {
+  border-color: rgba(233, 107, 120, 0.65);
+  background: linear-gradient(180deg, rgba(58, 20, 28, 0.88), rgba(16, 6, 10, 0.94));
+}
+
+#draft-timer {
+  font-family: var(--numeric);
+  color: var(--lol-gold-hi);
+  text-shadow: 0 0 14px rgba(230, 193, 90, 0.45);
+}
+
+#draft-own-team {
+  border-color: rgba(200, 170, 110, 0.42);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(200, 170, 110, 0.14), transparent 56%),
+    linear-gradient(170deg, rgba(14, 24, 36, 0.94), rgba(2, 10, 18, 0.96));
+}
+
+#draft-other-teams {
+  border-color: rgba(200, 170, 110, 0.24);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(10, 200, 185, 0.08), transparent 58%),
+    linear-gradient(170deg, rgba(10, 21, 33, 0.94), rgba(2, 10, 18, 0.96));
+}
+
+/* 左侧己方三人详细槽位 */
+.draft-own-roster {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.draft-own-slot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border: 1px solid rgba(200, 170, 110, 0.16);
+  background: rgba(3, 12, 22, 0.72);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.draft-own-slot.is-you {
+  border-color: rgba(230, 193, 90, 0.62);
+  background: linear-gradient(95deg, rgba(58, 44, 16, 0.56), rgba(6, 16, 26, 0.86));
+  box-shadow: inset 2px 0 0 var(--lol-gold-hi);
+}
+
+.draft-own-slot.is-picked {
+  border-color: rgba(10, 200, 185, 0.34);
+}
+
+.draft-own-slot.is-you.is-picked {
+  border-color: var(--lol-gold-hi);
+}
+
+.draft-own-face {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(200, 170, 110, 0.45);
+  background: #040d18;
+  color: var(--lol-faint);
+  font-family: var(--serif);
+}
+
+.draft-own-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.draft-own-face i {
+  font-style: normal;
+  font-size: 16px;
+}
+
+.draft-own-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.draft-own-meta b {
+  display: block;
+  overflow: hidden;
+  color: var(--lol-gold-bright);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.draft-own-meta small {
+  display: block;
+  overflow: hidden;
+  color: #889ab0;
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.draft-banned-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px;
+  border: 1px solid rgba(233, 107, 120, 0.36);
+  background: rgba(42, 12, 18, 0.44);
+}
+
+.draft-banned-strip > span:first-child {
+  color: #f398a2;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.draft-banned-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #f4d3d7;
+  font-size: 11px;
+}
+
+.draft-banned-chip img {
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgba(233, 107, 120, 0.65);
+  filter: grayscale(0.55);
+  object-fit: cover;
+}
+
+/* 每支队伍可禁用 1 名或不禁用：左侧面板按队伍逐一展示全部 6 队的禁用结果。 */
+.draft-banned-board {
+  display: grid;
+  gap: 3px;
+}
+
+.draft-banned-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid rgba(233, 107, 120, 0.14);
+  background: rgba(8, 16, 26, 0.55);
+}
+
+.draft-banned-row.is-you {
+  border-color: rgba(233, 107, 120, 0.42);
+  background: rgba(60, 18, 26, 0.38);
+}
+
+.draft-banned-row > small {
+  flex: none;
+  max-width: 62px;
+  overflow: hidden;
+  color: #c99097;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.draft-banned-row .draft-banned-chip {
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+  gap: 4px;
+  font-size: 10px;
+}
+
+.draft-banned-row .draft-banned-chip img {
+  width: 20px;
+  height: 20px;
+}
+
+.draft-banned-row .draft-banned-chip b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-banned-none {
+  color: #8292a4;
+  font-size: 9.5px;
+  font-style: italic;
+}
+
+.draft-banned-strip .draft-banned-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.draft-banned-strip .draft-banned-chip {
+  flex: 1 1 calc(50% - 6px);
+  min-width: 0;
+  gap: 4px;
+  font-size: 10px;
+}
+
+.draft-banned-strip .draft-banned-chip b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-banned-strip .draft-banned-chip small {
+  margin-left: auto;
+  color: #c99097;
+  font-size: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 54px;
+}
+
+.draft-cell {
+  border-color: rgba(200, 170, 110, 0.2);
+}
+
+.draft-cell:hover {
+  border-color: var(--lol-gold-hi);
+  box-shadow: 0 0 0 1px rgba(230, 193, 90, 0.45), 0 10px 24px rgba(0, 0, 0, 0.52);
+}
+
+.draft-cell.is-preview {
+  border-color: var(--lol-gold-hi);
+  box-shadow: 0 0 0 1px var(--lol-gold-hi), 0 0 22px rgba(230, 193, 90, 0.32);
+}
+
+.screen-draft[data-draft-step="ban"] .draft-cell.is-preview {
+  border-color: #ff7986;
+  box-shadow: 0 0 0 1px #ff7986, 0 0 22px rgba(233, 107, 120, 0.38);
+}
+
+.screen-draft[data-draft-step="ban"] .draft-cell.is-preview::before {
+  background: #ff7986;
+  box-shadow: 0 0 10px rgba(255, 121, 134, 0.9);
+}
+
+.role-chip {
+  border-color: rgba(200, 170, 110, 0.24);
+  background: rgba(4, 14, 24, 0.8);
+  color: #b7b1a1;
+}
+
+.role-chip.is-active {
+  background: var(--lol-gold-btn);
+  border-color: var(--lol-gold-hi);
+  color: #0b1118;
+}
+
+#draft-pick-center .draft-preview.is-compact {
+  border-color: rgba(200, 170, 110, 0.44);
+  background: linear-gradient(150deg, rgba(13, 27, 42, 0.95), rgba(3, 10, 18, 0.98));
+}
+
+/* ==========================================================================
+   7. PREP — 斗魂战备厅（竞技场卡牌强化、主宾投票、棱彩锻造、海克斯商店）
+   ========================================================================== */
+.prep-topbar {
+  border-bottom-color: rgba(200, 170, 110, 0.34);
+  background: linear-gradient(180deg, rgba(7, 22, 36, 0.72), transparent);
+}
+
+.prep-round {
+  border-top-color: var(--lol-gold);
+  border-bottom-color: var(--lol-gold);
+  box-shadow: 0 0 24px rgba(200, 170, 110, 0.14);
+}
+
+.prep-squad {
+  border-color: rgba(200, 170, 110, 0.34);
+  background: linear-gradient(180deg, rgba(9, 22, 36, 0.96), rgba(1, 10, 19, 0.98));
+}
+
+.prep-stage {
+  border-color: rgba(200, 170, 110, 0.3);
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(10, 200, 185, 0.06), transparent 52%),
+    linear-gradient(180deg, rgba(7, 18, 30, 0.92), rgba(1, 10, 19, 0.96));
+}
+
+/* 海克斯强化三选一卡牌质感升级：顶部金属纹章 + 底部符文光晕 */
+.aug-card {
+  border: 1px solid color-mix(in srgb, var(--tier-color) 46%, rgba(200, 170, 110, 0.25));
+  border-top: 3px solid var(--tier-color);
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--tier-color) 18%, transparent), transparent 58%),
+    linear-gradient(172deg, rgba(14, 28, 44, 0.96) 0%, rgba(3, 10, 19, 0.98) 100%);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.aug-card:hover {
+  border-color: var(--tier-color);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.6),
+    0 0 28px color-mix(in srgb, var(--tier-color) 28%, transparent);
+  transform: translateY(-4px);
+}
+
+.aug-icon {
+  border: 2px solid var(--tier-color);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tier-color) 36%, transparent);
+}
+
+/* 棱彩装备卡与主宾投票卡 */
+.prismatic-card,
+.vote-card {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+}
+
+/* 补给商店浮动入口按钮：更像 LoL 商店金币徽章 */
+.shop-launcher {
+  border: 1px solid var(--lol-gold) !important;
+  background:
+    radial-gradient(ellipse at 18% 50%, rgba(230, 193, 90, 0.24), transparent 62%),
+    linear-gradient(105deg, rgba(24, 38, 52, 0.96), rgba(4, 14, 24, 0.98)) !important;
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.62),
+    0 0 22px rgba(200, 170, 110, 0.2) !important;
+  clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+}
+
+.shop-launcher:hover {
+  border-color: var(--lol-gold-hi) !important;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.68),
+    0 0 28px rgba(230, 193, 90, 0.34) !important;
+}
+
+.shop-launcher.has-budget {
+  animation: shopBudgetPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes shopBudgetPulse {
+  0%, 100% {
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.62), 0 0 18px rgba(200, 170, 110, 0.22);
+  }
+  50% {
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.66), 0 0 32px rgba(230, 193, 90, 0.45);
+  }
+}
+
+/* 补给商店弹层：不透明海克斯深蓝底 + 高层级覆盖，彻底防止底层内容透出 */
+.shop-app {
+  z-index: 950 !important;
+  background: rgba(1, 6, 12, 0.88) !important;
+  animation-duration: 0.14s !important;
+}
+
+.shop-app-shell {
+  border: 1px solid rgba(200, 170, 110, 0.64) !important;
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(10, 200, 185, 0.16), transparent 48%),
+    linear-gradient(175deg, #0c1d2e 0%, #030b14 100%) !important;
+  box-shadow: 0 36px 96px rgba(0, 0, 0, 0.88) !important;
+}
+
+/* 选人页 Toast 避开底部的锁定按钮、预览卡片以及顶部定位筛选栏 */
+body:has(#screen-draft.is-active) .toast {
+  left: auto;
+  right: 26px;
+  bottom: 24px;
+  transform: translateY(10px);
+}
+
+body:has(#screen-draft.is-active) .toast.is-active,
+body:has(#screen-draft.is-active) .toast.is-visible {
+  transform: translateY(0);
+}
+
+/* 战斗中：自己的回合时在中央横幅和手牌顶边加上更醒目的鎏金/海克斯青光反馈 */
+.turn-banner:not(.is-enemy):not(.is-ally):not(.is-result) {
+  color: var(--lol-gold-hi);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85), 0 0 26px rgba(230, 193, 90, 0.32);
+}
+
+.screen-battle:has(.hand-slot.is-playable) .handbar {
+  border-top-color: rgba(230, 193, 90, 0.72);
+  box-shadow:
+    0 -18px 46px rgba(0, 0, 0, 0.58),
+    0 -4px 24px rgba(200, 170, 110, 0.12),
+    inset 0 1px 0 rgba(255, 243, 207, 0.22);
+}
+
+/* 战斗手牌底部：留牌按钮与快捷键徽标之间间距充裕，避免拥挤 */
+.hand-slot:has(.keep-card) .card-footer {
+  padding-right: 44px;
+}
+
+.hand-slot.is-kept .card-footer {
+  padding-right: 52px;
+}
+
+.hand-slot .keep-card {
+  border-color: rgba(10, 200, 185, 0.56);
+  background: linear-gradient(180deg, #12384b, #08202e);
+  color: #bdf7f2;
+  font-size: 10.5px;
+  padding: 2px 6px;
+}
+
+.hand-slot .keep-card[aria-pressed="true"] {
+  background: var(--lol-gold-btn);
+  color: #0b1118;
+  border-color: var(--lol-gold-hi);
+}
+
+/* 结算页：入场动画更快更清晰 */
+.result-main,
+.result-side {
+  animation-duration: 0.32s;
+  animation-delay: 0s;
+}
+
+/* ==========================================================================
+   8. BATTLE — 英雄联盟 HUD + 实体卡牌手牌扇面与立体边框
+   ========================================================================== */
+.battle-header {
+  border-bottom: 1px solid rgba(200, 170, 110, 0.32);
+  background: linear-gradient(180deg, rgba(6, 18, 30, 0.94), rgba(1, 10, 19, 0.88));
+}
+
+.hero-card {
+  border-width: 1px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.hero-card.is-player {
+  border-color: rgba(230, 193, 90, 0.62);
+}
+
+.hero-card.is-active-turn {
+  border-color: var(--lol-gold-hi);
+  box-shadow:
+    0 0 0 1px rgba(240, 230, 210, 0.48),
+    0 0 28px rgba(230, 193, 90, 0.24),
+    0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+.hero-card.is-enemy.is-active-turn {
+  border-color: #ff8e99;
+  box-shadow:
+    0 0 0 1px rgba(255, 142, 153, 0.45),
+    0 0 26px rgba(233, 107, 120, 0.28);
+}
+
+.hero-card.is-target {
+  border-color: #ff629d;
+  box-shadow:
+    0 0 0 1px rgba(255, 98, 157, 0.65),
+    0 0 32px rgba(255, 92, 157, 0.24);
+}
+
+/* 战斗中央圆环：海克斯符文擂台徽记 */
+.center-core {
+  border: 2px solid rgba(200, 170, 110, 0.68);
+  background: radial-gradient(circle, rgba(18, 56, 68, 0.9), rgba(3, 12, 22, 0.95));
+  box-shadow: 0 0 42px rgba(10, 200, 185, 0.18), inset 0 0 20px rgba(200, 170, 110, 0.14);
+}
+
+/* 底部手牌区：LoL 经典 HUD 底框 + 立体实体卡牌 */
+.handbar {
+  border-top: 1px solid rgba(200, 170, 110, 0.42);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(10, 200, 185, 0.08), transparent 56%),
+    linear-gradient(180deg, rgba(8, 20, 32, 0.97) 0%, rgba(1, 9, 17, 0.99) 100%);
+  box-shadow: 0 -18px 46px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(240, 230, 210, 0.08);
+}
+
+.hand {
+  padding-top: 6px;
+}
+
+.hand-slot {
+  transition: transform 0.18s var(--ease), z-index 0.1s;
+}
+
+.hand-slot.is-playable:hover {
+  z-index: 6;
+  transform: translateY(-6px);
+}
+
+.ability-card {
+  border: 1px solid rgba(200, 170, 110, 0.34);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(200, 170, 110, 0.12), transparent 52%),
+    linear-gradient(172deg, #132538 0%, #07121e 68%, #030a13 100%);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(240, 230, 210, 0.05);
+}
+
+.hand-slot.is-playable .ability-card {
+  border-color: rgba(200, 170, 110, 0.58);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.5),
+    0 0 16px rgba(10, 200, 185, 0.12),
+    inset 0 1px 0 rgba(255, 243, 207, 0.18);
+}
+
+.ability-card:hover:not(:disabled) {
+  border-color: var(--lol-gold-hi);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.6),
+    0 0 22px rgba(230, 193, 90, 0.3),
+    inset 0 0 18px rgba(230, 193, 90, 0.1);
+}
+
+.ability-card.is-attack {
+  border-top: 2px solid #e89b52;
+}
+
+.ability-card.is-guard {
+  border-top: 2px solid var(--lol-teal);
+}
+
+.ability-card.is-control {
+  border-top: 2px solid #b894ff;
+}
+
+.ability-card.is-utility {
+  border-top: 2px solid #7fd5a5;
+}
+
+.ability-card.is-ultimate {
+  border: 1px solid rgba(240, 204, 118, 0.8);
+  border-top: 2px solid #ff79b0;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 118, 176, 0.2), transparent 56%),
+    linear-gradient(170deg, #271a2f 0%, #101423 68%, #060b14 100%);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(230, 193, 90, 0.2);
+}
+
+.ability-card.is-summoner {
+  border: 1px solid rgba(92, 232, 221, 0.62);
+  border-top: 2px solid var(--lol-teal-bright);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(10, 200, 185, 0.22), transparent 58%),
+    linear-gradient(170deg, #0f2c3c 0%, #071624 72%, #030b14 100%);
+}
+
+/* 费用菱形宝石与键位提示 */
+.card-cost {
+  border: 1px solid var(--lol-gold-hi);
+  background: linear-gradient(145deg, #2b8bc4, #0f4478);
+  color: #f4fbff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), 0 0 10px rgba(74, 172, 232, 0.45);
+}
+
+.card-cost.is-mana {
+  background: linear-gradient(145deg, #3ea2e0, #124b85);
+  color: #f2fbff;
+}
+
+.card-key {
+  border: 1px solid rgba(200, 170, 110, 0.55);
+  background: rgba(2, 10, 19, 0.88);
+  color: var(--lol-gold-hi);
+  font-family: var(--numeric);
+}
+
+.card-hotkey {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid rgba(200, 170, 110, 0.36);
+  background: rgba(2, 10, 19, 0.85);
+  color: var(--lol-gold);
+  font-family: var(--numeric);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hand-slot:has(.keep-card) .card-hotkey {
+  margin-right: 4px;
+}
+
+/* 战斗右侧快捷键徽标 & 行动脉冲反馈 */
+.action-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 16px;
+  margin-left: 5px;
+  padding: 0 4px;
+  border: 1px solid rgba(200, 170, 110, 0.42);
+  border-bottom-width: 2px;
+  background: rgba(2, 10, 19, 0.85);
+  color: var(--lol-gold-hi);
+  font-family: var(--numeric);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 1px;
+}
+
+.action-kbd.is-gold {
+  margin-left: 0;
+  border-color: rgba(24, 18, 8, 0.45);
+  background: rgba(24, 18, 8, 0.16);
+  color: #161108;
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+}
+
+.btn-basic.is-ready-action {
+  border-color: rgba(200, 170, 110, 0.56);
+  background: linear-gradient(100deg, rgba(200, 170, 110, 0.14), rgba(10, 26, 40, 0.86));
+}
+
+.btn-basic.btn-flower.is-ready-action {
+  border-color: rgba(10, 200, 185, 0.62);
+  background: linear-gradient(100deg, rgba(10, 200, 185, 0.18), rgba(8, 28, 34, 0.88));
+}
+
+.btn.end-turn.is-pass-charge {
+  border-color: #7eece3;
+  background: linear-gradient(180deg, #278496 0%, #115466 55%, #09323f 100%);
+  color: #eefcf9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 22px rgba(10, 200, 185, 0.34), inset 0 1px 0 rgba(190, 255, 248, 0.5);
+}
+
+.btn.end-turn.is-pass-charge .action-kbd.is-gold {
+  border-color: rgba(190, 255, 248, 0.55);
+  background: rgba(3, 18, 26, 0.55);
+  color: #d6fff9;
+}
+
+.btn.end-turn.is-end-suggested {
+  animation: endTurnPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes endTurnPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px #e7cc88, 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 22px rgba(230, 193, 90, 0.32);
+  }
+  50% {
+    box-shadow: 0 0 0 2px #fff3cf, 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 36px rgba(245, 223, 167, 0.62);
+  }
+}
+
+/* ==========================================================================
+   9. LOADING & RESULT — 海克斯载入卡与冠军结算徽章
+   ========================================================================== */
+.loading-sigil {
+  border: 2px solid var(--lol-gold);
+  background: radial-gradient(circle, rgba(18, 60, 74, 0.85), rgba(3, 12, 22, 0.94));
+  box-shadow: 0 0 60px rgba(10, 200, 185, 0.2), 0 0 24px rgba(200, 170, 110, 0.16);
+}
+
+.loading-team {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.result-panel {
+  border-color: rgba(200, 170, 110, 0.34);
+  background: var(--lol-panel-bg);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.result-badge {
+  border: 2px solid var(--lol-gold-hi);
+  box-shadow: 0 0 54px rgba(200, 170, 110, 0.24), inset 0 0 22px rgba(200, 170, 110, 0.16);
+}
+
+/* ==========================================================================
+   10. 响应式适配
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .codex-top-entry {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .lol-top-tab:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .rail-play-wrap {
+    padding: 8px 5px;
+  }
+  .lol-play-btn {
+    padding: 7px 2px;
+  }
+  .lol-play-btn small {
+    display: none;
+  }
+  .lol-play-label {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+  .lol-top-play {
+    height: 32px;
+    padding: 0 12px 0 4px;
+    margin-right: 6px;
+  }
+  .lol-top-tab {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .found-card,
+  .hand-slot,
+  .lol-play-btn,
+  .lol-top-play {
+    animation: none !important;
+    transition: none !important;
+  }
+}

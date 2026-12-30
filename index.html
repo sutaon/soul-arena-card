@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070b12">
+  <meta name="description" content="斗魂牌局：把英雄联盟斗魂竞技场改编为 3v3v3v3v3v3 卡牌对决。包含官方回合进度、金币、等级、海克斯与主宾投票。">
+  <title>斗魂牌局 · SOUL ARENA</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23010a13'/%3E%3Cpath d='M16 5l3.4 7.6L27 16l-7.6 3.4L16 27l-3.4-7.6L5 16l7.6-3.4z' fill='%23e6c15a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/room.css">
+  <link rel="stylesheet" href="css/draft.css">
+  <link rel="stylesheet" href="css/prep.css">
+  <link rel="stylesheet" href="css/battle.css">
+  <link rel="stylesheet" href="css/result.css">
+  <link rel="stylesheet" href="css/v2.css">
+  <link rel="stylesheet" href="css/arena.css">
+  <link rel="stylesheet" href="css/debug.css">
+  <link rel="stylesheet" href="css/ui-refresh.css">
+  <link rel="stylesheet" href="css/codex.css">
+  <link rel="stylesheet" href="css/lol-client.css">
+  <link rel="stylesheet" href="css/ui-rework.css">
+  <link rel="stylesheet" href="css/hx-core.css">
+  <link rel="stylesheet" href="css/hx-shell.css">
+  <link rel="stylesheet" href="css/hx-prep.css">
+  <link rel="stylesheet" href="css/hx-battle.css">
+  <link rel="stylesheet" href="css/site-bridge.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <div class="global-vignette" aria-hidden="true"></div>
+    <div class="global-grain" aria-hidden="true"></div>
+
+    <!-- ============================== LOGIN ============================== -->
+    <section id="screen-login" class="screen screen-login is-active is-auth-checking" aria-labelledby="login-title">
+      <div class="login-art"></div>
+      <div class="login-art-shade"></div>
+      <div class="login-hex" aria-hidden="true"></div>
+      <header class="login-header">
+        <a class="brand" href="index.html" title="斗魂牌局首页">
+          <span class="brand-mark">✦</span>
+          <span class="brand-copy"><b>斗魂牌局</b><small>SOUL ARENA</small></span>
+        </a>
+        <div class="login-header-meta">
+          <a class="login-back-link" href="index.html" title="返回首页">← 首页</a>
+          <span><i class="status-dot"></i> 斗魂服务器在线</span>
+          <span class="patch-label">PATCH <b id="login-patch">16.23.1</b></span>
+          <button class="icon-btn" id="btn-login-help" type="button" aria-label="玩法说明">?</button>
+        </div>
+      </header>
+
+      <main class="login-main">
+        <div class="login-copy">
+          <div class="mode-pill"><span class="pulse-dot"></span> 3V3V3V3V3V3 · 卡牌斗魂</div>
+          <h1 id="login-title">斗魂<span>牌局</span></h1>
+          <p class="login-tagline">十八名英雄，六支三人队，一副会决定灵魂归属的牌。</p>
+          <p class="login-desc">从 173 位英雄里挑一个灵魂，拉上好友或 AI 队友走进擂台。技能是手牌，海克斯、主宾规则与金币买来的装备，决定谁能带着队伍生命活到最后。</p>
+          <div class="login-metrics">
+            <div><b>06</b><span>三人队伍</span></div>
+            <div><b>173</b><span>可选英雄</span></div>
+            <div><b>692</b><span>技能手牌</span></div>
+            <div><b>479</b><span>海克斯强化</span></div>
+          </div>
+          <div class="login-cards-showcase" aria-hidden="true">
+            <span class="login-mini-card is-left"><em>Q</em><img src="assets/abilities/ahri_Q.png" alt=""><b>欺诈宝珠</b><small>法力 55</small></span>
+            <span class="login-mini-card is-mid"><em>R</em><img src="assets/abilities/yasuo_R.png" alt=""><b>狂风绝息斩</b><small>终极技能</small></span>
+            <span class="login-mini-card is-right"><em>W</em><img src="assets/abilities/sett_W.png" alt=""><b>蓄意轰拳</b><small>豪意真实伤害</small></span>
+          </div>
+          <div class="login-party">
+            <span class="stacked-avatars">
+              <img src="assets/champions/ahri.png" alt="">
+              <img src="assets/champions/yasuo.png" alt="">
+              <img src="assets/champions/jinx.png" alt="">
+              <img src="assets/champions/sett.png" alt="">
+            </span>
+            <p><b>你的小队正在等待</b><br><span>在准备房间里邀请好友 · 空位由 AI 队友补齐</span></p>
+          </div>
+        </div>
+
+        <form class="login-panel" id="login-form" autocomplete="off" hidden>
+          <div class="panel-rune" aria-hidden="true"></div>
+          <div class="login-panel-head">
+            <p class="eyebrow">RUNE ARENA ACCESS</p>
+            <h2 id="login-panel-title">登录斗魂服务器</h2>
+            <p class="login-panel-sub" id="login-panel-sub">创建本地账号 · 进度保存在此浏览器</p>
+            <p class="login-client-note" id="login-client-note" hidden>客户端与网页端共用同一账号。客户端注册后，可直接用相同昵称和密码登录网站。</p>
+            <div class="login-tabs" role="tablist" aria-label="账号入口">
+              <button class="login-tab is-active" type="button" data-auth-tab="login" role="tab" aria-selected="true">登录</button>
+              <button class="login-tab" type="button" data-auth-tab="register" role="tab" aria-selected="false">注册</button>
+            </div>
+          </div>
+          <label class="field">
+            <span class="field-label">召唤师名称</span>
+            <span class="field-box">
+              <input id="login-name" name="name" type="text" minlength="2" maxlength="40" placeholder="2–40 位英文字母或数字" autocomplete="username" spellcheck="false" required>
+            </span>
+          </label>
+          <label class="field">
+            <span class="field-label">密码</span>
+            <span class="field-box">
+              <input id="login-password" name="password" type="password" minlength="8" placeholder="至少 8 个字符" autocomplete="current-password" required>
+              <button type="button" class="field-action" id="btn-password-hint" aria-label="密码提示">?</button>
+            </span>
+          </label>
+          <label class="field register-confirm" id="register-confirm-field" hidden>
+            <span class="field-label">确认密码</span>
+            <span class="field-box">
+              <input id="register-confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" disabled>
+            </span>
+          </label>
+          <div class="login-row">
+            <label class="check"><input type="checkbox" id="login-remember" checked><span></span>记住我</label>
+            <button type="button" class="link-btn" id="btn-login-problem">本地账号说明</button>
+          </div>
+          <button type="submit" class="btn btn-gold login-submit" id="login-submit">
+            <span class="login-submit-label">登录</span><i>→</i>
+          </button>
+          <button type="button" class="btn btn-ghost guest-btn" id="btn-guest">以访客身份进入</button>
+          <div class="login-region">
+            <span>服务器</span>
+            <strong id="login-region">艾欧尼亚</strong>
+            <span class="region-sep">·</span>
+            <span>延迟 <b class="ping">23ms</b></span>
+            <button type="button" class="link-btn" id="btn-region">切换</button>
+          </div>
+            <p class="login-legal" id="login-legal">账号遵循网站注册规则。英雄联盟及相关素材版权归 Riot Games 所有。</p>
+        </form>
+
+        <!-- 启动校验站点账号时显示的占位面板（校验完成后移除 is-auth-checking） -->
+        <div class="login-panel login-checking" id="login-checking" role="status" aria-live="polite">
+          <div class="panel-rune" aria-hidden="true"></div>
+          <div class="login-panel-head">
+            <p class="eyebrow">SITE ACCOUNT ACCESS</p>
+            <h2 id="login-checking-title">正在校验站点账号…</h2>
+            <p class="login-panel-sub">正在读取个人主页登录状态，请稍候</p>
+          </div>
+        </div>
+
+        <!-- 线上部署时：未登录站点账号 → 显示站点登录 / 注册入口（本地启动时隐藏，沿用左侧本地表单） -->
+        <div class="login-panel login-gate" id="login-gate" hidden>
+          <div class="panel-rune" aria-hidden="true"></div>
+          <div class="login-panel-head">
+            <p class="eyebrow">SITE ACCOUNT ACCESS</p>
+            <h2 id="login-gate-title">使用站点账号进入</h2>
+            <p class="login-panel-sub">使用站点账号进入斗魂牌局</p>
+          </div>
+          <div class="login-gate-actions">
+            <a class="btn btn-gold login-submit" id="login-gate-login" href="#">
+              <span>登录站点账号</span><i>→</i>
+            </a>
+            <a class="btn btn-ghost guest-btn" id="login-gate-register" href="#">注册新账号</a>
+          </div>
+          <p class="login-gate-note">还没有账号？点击「注册新账号」创建站点账号（昵称 + 密码），注册完成后会自动回到斗魂牌局；已有账号登录后也会直接进入游戏大厅。</p>
+          <div class="login-gate-links">
+            <a id="login-gate-profile" href="#">账号资料设置 →</a>
+            <a id="login-gate-home" href="#">← 返回个人主页</a>
+          </div>
+          <p class="login-legal">英雄联盟及相关素材版权归 Riot Games 所有。</p>
+        </div>
+      </main>
+
+      <footer class="login-footer">
+        <span>SOUL ARENA · FAN PROTOTYPE</span>
+        <span class="footer-links"><a href="#" data-noop>隐私政策</a><a href="#" data-noop>服务条款</a><a href="#" data-noop>素材来源</a></span>
+        <span id="login-version">版本 2.0 · 本地离线可玩</span>
+      </footer>
+    </section>
+
+    <!-- ============================== HOME ============================== -->
+    <section id="screen-home" class="screen screen-home" aria-labelledby="home-title">
+      <div class="home-art"></div>
+      <div class="home-art-shade"></div>
+      <aside class="client-rail" aria-label="客户端导航">
+        <a class="brand small rail-brand" href="#" aria-label="斗魂牌局首页" title="斗魂牌局首页">
+          <span class="brand-mark">✦</span>
+        </a>
+        <div class="rail-play-wrap">
+          <button class="lol-play-btn" id="btn-rail-play" type="button" data-nav-play title="进入准备房间 · 开始斗魂竞技场">
+            <span class="lol-play-emblem" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5.5 4.2 18.8 12 5.5 19.8z"/></svg>
+            </span>
+            <span class="lol-play-label">PLAY</span>
+            <small>开始游戏</small>
+          </button>
+        </div>
+        <nav class="client-nav-links" aria-label="主导航">
+          <button class="nav-link is-active" type="button" aria-current="page" title="主页">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.9v9.6h12.4V9.9"/><path d="M10 19.5v-5.1h4v5.1"/></svg></span>
+            <span class="nav-label">主页</span>
+          </button>
+          <button class="nav-link" type="button" data-nav-play title="对战 · 进入准备房间">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3.5 16 14.5"/><path d="M13.5 17l5-5"/><path d="M16 14.5 20.5 19"/><path d="M19 3.5 8 14.5"/><path d="M10.5 17l-5-5"/><path d="M8 14.5 3.5 19"/></svg></span>
+            <span class="nav-label">对战</span>
+          </button>
+          <button class="nav-link" id="btn-nav-codex" type="button" data-codex-open="champions" title="斗魂典藏 · 英雄 / 装备 / 海克斯">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.3c2.8-.9 5.4-.5 8 1.2 2.6-1.7 5.2-2.1 8-1.2v13.2c-2.8-.9-5.4-.5-8 1.2-2.6-1.7-5.2-2.1-8-1.2z"/><path d="M12 6.5v13.2"/></svg></span>
+            <span class="nav-label">藏品</span>
+          </button>
+          <button class="nav-link" type="button" data-codex-open="items" title="装备图鉴 · 144 件斗魂成装">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.1 12H6.1z"/><path d="M8.6 10.6V6.9a3.4 3.4 0 0 1 6.8 0v3.7"/></svg></span>
+            <span class="nav-label">装备库</span>
+          </button>
+          <button class="nav-link" id="btn-nav-store" type="button" data-open-store title="斗魂商城 · 改名卡与召唤师服务">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 12.5h-13z"/><path d="M8.5 9V6a3.5 3.5 0 0 1 7 0v3"/></svg></span>
+            <span class="nav-label">商城</span>
+          </button>
+          <button class="nav-link" type="button" data-open-history title="对战记录与历史胜率">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v2q0 4 5 4m9-6h4v2q0 4-5 4M12 15v5m-5 0h10"/></svg></span>
+            <span class="nav-label">战绩</span>
+          </button>
+          <button class="nav-link" type="button" data-open-profile title="个人资料与头像设置">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="3.7"/><path d="M4.8 20.2c.8-3.9 3.7-6 7.2-6s6.4 2.1 7.2 6"/></svg></span>
+            <span class="nav-label">资料</span>
+          </button>
+        </nav>
+        <div class="rail-foot">
+          <button class="rail-btn" id="btn-home-sound" type="button" aria-label="声音">♪</button>
+        </div>
+      </aside>
+      <header class="client-topbar">
+        <div class="lol-top-tabs" role="navigation" aria-label="客户端顶栏">
+          <button class="lol-top-play" type="button" data-nav-play>
+            <span class="lol-top-play-badge" aria-hidden="true">▶</span>
+            <b>PLAY</b>
+          </button>
+          <button class="lol-top-tab is-active" type="button" aria-current="page">主页</button>
+          <button class="lol-top-tab" type="button" data-nav-play>斗魂大厅</button>
+          <button class="lol-top-tab" type="button" data-codex-open="champions">英雄图鉴</button>
+          <button class="lol-top-tab" type="button" data-codex-open="augments">海克斯库</button>
+          <button class="lol-top-tab" type="button" data-codex-open="systems">规则速查</button>
+        </div>
+        <button class="codex-top-entry" id="btn-codex-top" type="button" data-codex-open="champions" title="打开斗魂典藏：英雄 / 装备 / 海克斯 / 城邦设定">
+          <span class="codex-top-glyph" aria-hidden="true">✦</span>
+          <span class="codex-top-copy"><b>斗魂典藏</b><small>图鉴 · ARCHIVE</small></span>
+          <i>→</i>
+        </button>
+        <div class="client-nav-right">
+          <a class="topbar-back-link" href="index.html" title="返回首页">← 首页</a>
+          <div class="currency" title="蓝色精粹"><span class="cur-icon blue">◆</span><b id="home-blue">0</b></div>
+          <div class="currency" title="橙色精粹仅可通过充值获得，充值暂未开放"><span class="cur-icon orange">◆</span><b id="home-orange">0</b></div>
+          <button class="store-top-btn" id="btn-store-top" type="button" data-open-store title="打开斗魂商城">商城</button>
+          <button class="profile-chip" id="btn-profile" type="button" title="点击修改头像、召唤师名称或退出登录">
+            <img id="home-player-avatar" src="assets/profiles/5212.png" alt="">
+            <span><b id="home-player-name">破败之刃</b><small id="home-player-level">等级 88</small></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="home-layout">
+        <div class="home-main">
+          <section class="mode-hero" id="mode-hero">
+            <div class="mode-hero-art" id="mode-hero-art"></div>
+            <div class="mode-hero-shade"></div>
+            <div class="mode-hero-copy">
+              <p class="eyebrow"><span class="live-dot"></span><span id="mode-hero-kicker">轮换模式 · 3V3V3V3V3V3</span></p>
+              <h1 id="home-title">斗魂竞技场</h1>
+              <p class="mode-hero-en" id="mode-hero-en">SOUL ARENA</p>
+              <p class="mode-hero-sub" id="mode-hero-desc">六队十八人同场竞技。战败按回合扣血，生命扣完才出局，最后的队伍夺冠。</p>
+              <div class="mode-hero-tags" id="mode-hero-tags"></div>
+              <div class="mode-hero-actions">
+                <button class="btn btn-gold btn-large" id="btn-find-match" type="button">
+                  <span>开始匹配</span><i>→</i>
+                </button>
+                <button class="btn btn-ghost" id="btn-mode-guide" type="button">玩法说明</button>
+              </div>
+              <p class="queue-note" id="mode-hero-note">点击后进入准备房间：可邀请好友组队，空位由 AI 队友补齐。</p>
+            </div>
+            <div class="mode-hero-roster">
+              <div class="roster-title"><span>本周轮换</span><b>SOUL RING</b></div>
+              <div class="roster-faces" id="home-roster-faces"></div>
+              <div class="roster-line"></div>
+              <div class="roster-footer"><span>英雄池</span><strong id="home-roster-count">173 / 173</strong><span>版本 16.23</span></div>
+            </div>
+            <div class="play-hero-corner" aria-hidden="true">✦</div>
+          </section>
+
+          <section class="mode-panel" aria-labelledby="mode-panel-title">
+            <div class="card-head">
+              <div><p class="eyebrow">GAME MODES</p><h2 id="mode-panel-title">选择游戏模式</h2></div>
+              <span class="chip gold" id="mode-open-chip">已开放 1 / 6</span>
+            </div>
+            <div class="mode-grid" id="mode-grid"></div>
+          </section>
+
+          <div class="home-grid">
+            <section class="home-card mission-card">
+              <div class="card-head"><div><p class="eyebrow">ARENA REWARDS</p><h2>对局奖励</h2></div></div>
+              <div class="mission-list">
+                <div class="mission"><span class="mission-check">◆</span><p><b>蓝色精粹</b><small>整局结束后按最终排名发放</small></p><span class="mission-reward">100–500</span></div>
+                <div class="mission"><span class="mission-check">✦</span><p><b>橙色精粹</b><small>仅可通过充值获得</small></p><span class="mission-reward">暂未开放</span></div>
+              </div>
+            </section>
+            <section class="home-card record-card">
+              <div class="card-head"><div><p class="eyebrow">SOUL LEDGER</p><h2>斗魂记录</h2></div><span class="chip gold">S2</span></div>
+              <div class="record-row"><span>最高名次</span><b id="home-best">—</b></div>
+              <div class="record-row"><span>夺冠次数</span><b id="home-wins">0</b></div>
+              <div class="record-row"><span>已进行对局</span><b id="home-games">0</b></div>
+              <p class="record-note">记录保存在浏览器本地。清空站点数据会同时清空记录。</p>
+            </section>
+          </div>
+        </div>
+
+        <aside class="home-side">
+          <section class="home-card friend-card" aria-labelledby="friend-title">
+            <div class="card-head">
+              <div><p class="eyebrow">SOCIAL · 服务器实时在线</p><h2 id="friend-title">好友与在线</h2></div>
+              <span class="chip" id="friend-online-chip">在线 0</span>
+            </div>
+            <div class="friend-toolbar">
+              <input id="friend-search" type="search" placeholder="搜索玩家 / 好友…" autocomplete="off">
+              <div class="friend-tabs" id="friend-tabs">
+                <button class="friend-tab is-active" data-friend-filter="online" type="button">在线</button>
+                <button class="friend-tab" data-friend-filter="all" type="button">全部</button>
+              </div>
+            </div>
+            <div class="friend-list" id="friend-list"></div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="party-bar">
+        <div class="party-status">
+          <span class="party-pulse"></span>
+          <div><b id="party-status-title">队伍 1 / 3</b><small id="party-status-sub">点击「开始匹配」进入准备房间</small></div>
+        </div>
+        <div class="party-members" id="party-members"></div>
+        <button class="btn btn-gold" id="btn-party-find" type="button"><span>开始匹配</span><i>→</i></button>
+      </footer>
+    </section>
+
+    <!-- ============================== ROOM ============================== -->
+    <section id="screen-room" class="screen screen-room" aria-labelledby="room-title">
+      <div class="room-art" id="room-art"></div>
+      <div class="room-shade"></div>
+      <header class="room-header">
+        <a class="brand small" href="#" data-noop><span class="brand-mark">✦</span><span class="brand-copy"><b>斗魂牌局</b><small>SOUL ARENA</small></span></a>
+        <div class="room-mode" id="room-mode">
+          <i class="room-mode-glyph" id="room-mode-glyph">✦</i>
+          <div><b id="room-mode-name">斗魂竞技场</b><small id="room-mode-meta">3V3V3V3V3V3 · 6 队 · 约 18 分钟</small></div>
+        </div>
+        <div class="room-header-right">
+          <div class="room-summoner-pill" id="room-player-chip" data-open-profile title="点击修改召唤师资料">
+            <img id="room-player-avatar" src="assets/profiles/5212.png" alt="">
+            <span><b id="room-player-name">访客</b><small id="room-player-level">等级 1</small></span>
+          </div>
+          <button class="btn btn-ghost btn-small" type="button" data-codex-open="champions">斗魂典藏</button>
+          <button class="icon-btn" id="btn-room-help" type="button" aria-label="玩法说明">?</button>
+          <button class="ui-return" id="btn-room-leave" type="button" title="退出当前队伍并返回大厅">离开房间</button>
+        </div>
+      </header>
+
+      <main class="room-layout">
+        <section class="room-main">
+          <div class="room-heading">
+            <p class="eyebrow">PARTY LOBBY</p>
+            <h1 id="room-title">准备房间</h1>
+          </div>
+          <div class="room-teams-meta" id="room-teams-meta"></div>
+          <div class="room-teams" id="room-teams"></div>
+          <div class="room-pending" id="room-pending" hidden></div>
+          <div class="room-actions">
+            <div class="room-ready" id="room-ready">队长已准备</div>
+            <button class="btn btn-gold btn-large" id="btn-room-start" type="button"><span>开始匹配</span><i>→</i></button>
+          </div>
+          <section class="home-card room-brief-card">
+            <div class="card-head"><div><p class="eyebrow">MATCH BRIEF</p><h2>匹配说明</h2></div></div>
+            <ul class="room-brief">
+              <li><b>6 支三人队</b><span>系统补齐另外 5 支 AI 队伍，共 18 人同场。</span></li>
+              <li><b>英雄选择</b><span>173 位英雄任选其一；队友会按自己的偏好定位自动选人。</span></li>
+              <li><b>队伍生命 100</b><span>战败按回合扣血，扣完才出局，最后活着的队伍夺冠。</span></li>
+              <li><b>战备阶段</b><span>按官方赛程升级；第 2、8 回合投主宾，第 2 回合选择棱彩装备，第 8 回合选择制作方案。</span></li>
+            </ul>
+          </section>
+        </section>
+
+        <aside class="room-side">
+          <section class="home-card friend-card" aria-labelledby="room-friend-title">
+            <div class="card-head">
+              <div><p class="eyebrow">INVITE</p><h2 id="room-friend-title">邀请队友</h2></div>
+              <span class="chip" id="room-friend-online">在线 0</span>
+            </div>
+            <div class="friend-toolbar">
+              <input id="room-friend-search" type="search" placeholder="搜索玩家 / 好友…" autocomplete="off">
+              <div class="friend-tabs" id="room-friend-tabs">
+                <button class="friend-tab is-active" data-friend-filter="online" type="button">在线</button>
+                <button class="friend-tab" data-friend-filter="all" type="button">全部</button>
+              </div>
+            </div>
+            <div class="friend-list" id="room-friend-list"></div>
+            <p class="friend-note">点击「邀请」：服务器在线真人会直接加入队伍；人机好友会在几秒内回应并进入房间。</p>
+          </section>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ============================== QUEUE ============================== -->
+    <section id="screen-queue" class="screen screen-queue" aria-labelledby="queue-title">
+      <div class="queue-art"></div>
+      <div class="queue-shade"></div>
+      <header class="queue-header">
+        <a class="brand small" href="#" data-noop><span class="brand-mark">✦</span><span class="brand-copy"><b>斗魂牌局</b><small>SOUL ARENA</small></span></a>
+        <div class="queue-header-right"><span class="queue-mode">斗魂竞技场 · 3V3V3V3V3V3</span><button class="icon-btn" id="btn-queue-help" type="button">?</button><button class="ui-return" id="btn-queue-cancel" type="button">取消匹配</button></div>
+      </header>
+      <main class="queue-main">
+        <div class="queue-rings" id="queue-rings">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <div class="queue-emblem"><span>ARENA</span><b id="queue-elapsed">00:00</b><small>SEARCHING</small></div>
+        </div>
+        <p class="eyebrow">RANKED ARENA · 3V3V3V3V3V3</p>
+        <h1 id="queue-title">正在寻找对局</h1>
+        <p class="queue-copy" id="queue-copy">正在为你的三人队寻找另外五支队伍……</p>
+        <div class="queue-meta">
+          <div><span>预计等待</span><b id="queue-est">00:08</b></div>
+          <div><span>当前段位</span><b>斗魂王者</b></div>
+          <div><span>队伍</span><b id="queue-party-size">3 / 3</b></div>
+        </div>
+        <div class="queue-roster" id="queue-roster"></div>
+        <p class="queue-progress" id="queue-progress">已找到 3 / 18 名玩家</p>
+      </main>
+
+      <div class="queue-found" id="queue-found" hidden>
+        <div class="found-card">
+          <div class="found-sigil">✦</div>
+          <p class="eyebrow">MATCH FOUND</p>
+          <h2>对局已找到</h2>
+          <p>六支三人队已就位。接受后进入英雄选择。</p>
+          <div class="accept-count" id="accept-count">12</div>
+          <p class="accept-hint">接受 <b id="accept-ready">1</b> / 18</p>
+          <div class="accept-roster" id="accept-roster"></div>
+          <button class="btn btn-gold btn-large" id="btn-accept" type="button"><span>接受对局</span><i>→</i></button>
+          <button class="ui-return" id="btn-decline" type="button" title="拒绝并返回准备房间">拒绝对局</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== DRAFT ============================== -->
+    <section id="screen-draft" class="screen screen-draft" aria-labelledby="draft-title">
+      <header class="draft-header">
+        <a class="brand small" href="#" data-noop><span class="brand-mark">✦</span><span class="brand-copy"><b>斗魂牌局</b><small>SOUL ARENA</small></span></a>
+        <div class="draft-phase">
+          <span id="draft-phase-label">英雄选择</span>
+          <b id="draft-timer">20</b>
+          <small>秒</small>
+        </div>
+        <div class="draft-header-right">
+          <div class="draft-mini-teams" id="draft-mini-teams"></div>
+          <button class="icon-btn" id="btn-draft-help" type="button">?</button>
+        </div>
+      </header>
+
+      <main class="draft-layout draft-layout-shared" id="draft-main">
+        <aside class="draft-own-team" id="draft-own-team" aria-label="自己队伍的选择情况"></aside>
+
+        <section class="draft-center">
+          <div class="draft-toolbar draft-shared-toolbar">
+            <input id="draft-search" type="search" placeholder="搜索英雄 / 称号…" autocomplete="off">
+            <div class="draft-roles" id="draft-roles"></div>
+          </div>
+
+          <div class="draft-center-body draft-ban" id="draft-ban-center" hidden>
+            <div class="draft-ban-head">
+              <div>
+                <p class="eyebrow">CHAMPION BAN</p>
+                <h1 id="draft-ban-title">选择你的禁用英雄（每人可禁 1 名）</h1>
+                <p>每名参赛者都可以禁用 1 名英雄，也可以选择不禁用；其余 17 名玩家会各自动禁用 1 名英雄，被禁用的英雄本局不可被任何队伍选择。</p>
+              </div>
+              <span class="roster-count" id="draft-ban-count">173 位可禁用</span>
+            </div>
+            <div class="draft-grid" id="draft-ban-grid"></div>
+          <div class="draft-actions">
+            <p id="draft-ban-hint">先选择要禁用的英雄，或点击「不禁用」。</p>
+            <button class="btn btn-gold btn-large" id="btn-ban-lock" type="button" disabled><span>确认禁用</span><i>→</i></button>
+            <button class="btn btn-ghost btn-large" id="btn-ban-skip" type="button"><span>不禁用</span></button>
+          </div>
+          </div>
+
+          <div class="draft-center-body draft-pick" id="draft-pick-center" hidden>
+            <div class="draft-section-head">
+              <div><p class="eyebrow">PICK YOUR SOUL</p><h1 id="draft-title">选择英雄</h1></div>
+              <span class="roster-count" id="draft-count">173 位可用</span>
+            </div>
+            <div class="draft-grid" id="draft-grid"></div>
+            <section class="draft-preview is-compact" id="draft-preview" aria-live="polite"></section>
+            <div class="draft-actions">
+              <p id="draft-hint">先选择一名英雄。</p>
+              <button class="btn btn-gold btn-large" id="btn-lock-champion" type="button" disabled><span>锁定英雄</span><i>→</i></button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="draft-other-teams" id="draft-other-teams" aria-label="其他队伍的选择情况"></aside>
+      </main>
+    </section>
+
+    <!-- ============================== LOADING ============================== -->
+    <section id="screen-loading" class="screen screen-loading" aria-labelledby="loading-title">
+      <div class="loading-art" id="loading-art"></div>
+      <div class="loading-shade"></div>
+      <header class="loading-header">
+        <span class="brand small"><span class="brand-mark">✦</span><span class="brand-copy"><b>斗魂牌局</b><small>SOUL ARENA</small></span></span>
+        <span class="loading-mode">斗魂竞技场</span>
+      </header>
+      <main class="loading-main">
+        <div class="loading-sigil"><span>✦</span><i></i><i></i></div>
+        <p class="eyebrow">ENTERING THE RING</p>
+        <h1 id="loading-title">正在进入斗魂竞技场</h1>
+        <p class="loading-sub" id="loading-sub">正在准备参赛队伍……</p>
+        <div class="loading-bar"><i id="loading-progress"></i></div>
+        <div class="loading-teams" id="loading-teams"></div>
+      </main>
+      <footer class="loading-footer">
+        <div><span>提示</span><p id="loading-tip">第 1 回合先选海克斯，再用 500 金币购买初始装备。</p></div>
+        <span class="loading-version">PATCH 16.23.1</span>
+      </footer>
+    </section>
+
+    <!-- ============================== PREP ============================== -->
+    <section id="screen-prep" class="screen screen-prep" aria-labelledby="prep-title">
+      <div class="prep-art" id="prep-art"></div>
+      <div class="prep-shade"></div>
+      <div class="prep-shell">
+        <header class="prep-topbar">
+          <a class="brand small" href="#" data-noop><span class="brand-mark">✦</span><span class="brand-copy"><b>斗魂竞技场</b><small>SOUL ARENA</small></span></a>
+          <div class="prep-round"><span>ROUND</span><b id="prep-round">01</b><small id="prep-round-tag">战备阶段</small></div>
+          <div class="prep-teams" id="prep-standings" aria-label="队伍生命"></div>
+          <button class="icon-btn" id="btn-prep-help" type="button" aria-label="玩法说明">?</button>
+        </header>
+
+        <div class="prep-grid">
+          <aside class="prep-squad" id="prep-squad" aria-label="我的三人队"></aside>
+
+          <main class="prep-content">
+            <div class="prep-track" id="prep-track" aria-label="赛程"></div>
+            <header class="prep-caption">
+              <div class="prep-caption-text">
+                <p class="eyebrow" id="prep-kicker">ROUND 01 · LV.3 · AUGMENT</p>
+                <h1 id="prep-title">回合准备</h1>
+                <p class="prep-sub" id="prep-sub"></p>
+              </div>
+              <div class="prep-matchup" id="prep-matchup"></div>
+            </header>
+            <nav class="prep-tabs" id="prep-steps" aria-label="战备步骤"></nav>
+            <section class="prep-stage" id="prep-stage" aria-live="polite"></section>
+          </main>
+        </div>
+
+        <footer class="prep-footer">
+          <div class="prep-selection" id="prep-selection"></div>
+          <button class="btn btn-gold btn-small" id="btn-finish-prep" type="button" hidden>完成战备</button>
+          <div class="prep-auto-count" id="prep-auto-count" hidden></div>
+          <button class="btn btn-ghost surrender-btn" id="btn-surrender" type="button" hidden>申请投降</button>
+        </footer>
+      </div>
+
+      <!-- 补给商店：独立“软件”面板，不占用战备流程步骤 -->
+      <button class="shop-launcher" id="btn-shop-launcher" type="button" title="打开补给商店（装备、药剂与饮品）">
+        <span class="shop-launcher-icon" aria-hidden="true">🛒</span>
+        <span class="shop-launcher-copy"><b>补给商店</b><small>装备 · 属性 · 饮品</small></span>
+        <em class="shop-launcher-gold" id="shop-launcher-gold">◆ 0</em>
+      </button>
+    </section>
+
+    <!-- ============================== SHOP ============================== -->
+    <section class="screen" id="screen-history" aria-labelledby="history-title"></section>
+    <section class="screen screen-store" id="screen-store" aria-labelledby="store-title"></section>
+
+    <section id="shop-app" class="shop-app" role="dialog" aria-modal="true" aria-labelledby="shop-title" hidden>
+      <div class="shop-app-shell">
+        <header class="shop-app-head">
+          <div class="shop-app-title">
+            <p class="eyebrow">SUPPLY STORE · ROUND <b id="shop-round">01</b></p>
+            <h2 id="shop-title">补给商店</h2>
+          </div>
+          <div class="shop-gold"><span>个人金币</span><b id="shop-gold">0</b></div>
+          <button class="ui-return" id="btn-shop-close" type="button" aria-label="关闭补给商店，返回战备">返回战备</button>
+        </header>
+        <nav class="shop-app-tabs" id="shop-app-tabs" aria-label="商店分类">
+          <button class="shop-app-tab is-active" type="button" data-shop-tab="items">全部装备</button>
+        </nav>
+        <main class="shop-app-body" id="shop-app-body"></main>
+        <div class="shop-potion-stock" id="shop-potion-count" aria-live="polite"></div>
+        <footer class="shop-app-foot">
+          <span>悬停查看装备属性 · 点击选择装备</span>
+          <span id="shop-app-hint"></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ============================== BATTLE ============================== -->
+    <section id="screen-battle" class="screen screen-battle" aria-labelledby="battle-heading">
+      <div class="battle-art" id="battle-art"></div>
+      <div class="battle-shade"></div>
+      <header class="battle-header">
+        <div class="battle-brand">
+          <span class="brand-mark small">✦</span>
+          <div><b>斗魂竞技场</b><small id="battle-arena-name">斗魂竞技场</small></div>
+        </div>
+        <div class="battle-teams" id="battle-teams"></div>
+        <div class="battle-tools">
+          <button class="tool-btn surrender-tool-btn" id="btn-surrender-battle" type="button" hidden>投降</button>
+          <button class="tool-btn" id="btn-battle-speed" type="button" title="切换动画速度">1×</button>
+          <button class="tool-btn" id="btn-battle-auto" type="button" title="让 AI 接管你的回合">托管</button>
+          <button class="tool-btn" id="btn-battle-help" type="button" title="战斗说明">?</button>
+        </div>
+      </header>
+
+      <main class="battle-stage">
+        <section class="team-column ally-team" id="ally-column" aria-label="己方队伍"></section>
+
+        <section class="battle-center">
+          <div class="center-ring" aria-hidden="true">
+            <span class="ring-line rl1"></span><span class="ring-line rl2"></span><span class="ring-line rl3"></span>
+            <div class="center-core"><span>ROUND</span><b id="battle-round-number">01</b><small>SOUL ARENA</small><em class="core-round-location" id="battle-core-location"></em></div>
+          </div>
+          <div class="city-banner" id="battle-city"></div>
+          <div class="turn-banner" id="turn-banner">你的回合</div>
+          <div class="turn-sub" id="turn-sub">选择手牌，或先打出一记普通攻击。</div>
+          <div class="center-vs" id="center-vs"></div>
+          <div class="combat-log" id="combat-log" aria-live="polite"></div>
+          <div class="neutral-unit" id="neutral-unit" hidden></div>
+          <div class="void-clones" id="void-clones" hidden></div>
+        </section>
+
+        <section class="team-column enemy-team" id="enemy-column" aria-label="敌方队伍"></section>
+        <div class="battle-fx" id="battle-fx" aria-hidden="true"></div>
+      </main>
+
+      <aside class="battle-spectator-panel" id="battle-spectator-panel" aria-label="本轮其他队伍的观战对局" hidden>
+        <header class="spectator-panel-head" data-spectator-drag title="按住拖动面板">
+          <div class="spectator-panel-title">
+            <p class="eyebrow">ROUND SPECTATING</p>
+            <h2>其他队伍对局</h2>
+          </div>
+          <div class="spectator-panel-controls">
+            <button class="spectator-ctrl" id="btn-spectator-collapse" type="button" title="最小化面板" aria-label="最小化面板" aria-expanded="true">—</button>
+            <button class="spectator-ctrl" id="btn-spectator-reset" type="button" title="重置面板位置并展开" aria-label="重置面板位置">⌖</button>
+          </div>
+        </header>
+        <div class="battle-spectator-list" id="battle-spectator-list"></div>
+        <p class="battle-spectator-status" id="battle-spectator-status" aria-live="polite"></p>
+        <button class="btn btn-gold" id="btn-finish-spectator-round" type="button" disabled>等待本轮对局结束</button>
+      </aside>
+
+      <footer class="handbar">
+        <div class="hand-status">
+          <div class="hero-mini" id="hand-hero"></div>
+          <div class="energy-block">
+            <span class="energy-label">法力</span>
+            <div class="mana-bar" id="energy-pips" role="progressbar" aria-label="法力值" aria-valuemin="0"><i id="energy-fill"></i></div>
+            <b id="energy-text">0 / 0</b>
+          </div>
+          <div class="deck-block">
+            <span>抽牌堆 <b id="deck-count">2</b></span>
+            <span>弃牌堆 <b id="discard-count">0</b></span>
+            <span class="focus-chip">集火 <b id="focus-name">—</b></span>
+          </div>
+          <div class="battle-hero-stats" id="battle-hero-stats" title="点击战场中的英雄卡查看该英雄的当前属性"></div>
+        </div>
+        <div class="hand-wrap">
+          <div class="hand" id="player-hand"></div>
+          <div class="hand-empty" id="hand-empty" hidden>你已倒下 · 正在观战</div>
+        </div>
+        <div class="hand-actions">
+          <div class="potion-rack" id="potion-rack" aria-label="战斗药剂栏"></div>
+          <div class="basic-row">
+            <button class="btn btn-basic btn-flower" id="btn-hit-flower" type="button" hidden>
+              <span class="basic-icon">✿</span>
+              <span><b>汲取花卉</b><small id="flower-sub">回血 + 护盾</small></span>
+            </button>
+            <button class="btn btn-basic" id="btn-basic-attack" type="button">
+              <span class="basic-icon">⚔</span>
+              <span><b id="basic-label">普通攻击</b><small id="basic-sub">无消耗 · 本回合一次</small></span>
+            </button>
+          </div>
+          <div class="revive-options" id="revive-options" hidden></div>
+          <button class="btn btn-gold end-turn" id="btn-end-turn" type="button"><span>结束回合</span><i>→</i></button>
+          <p class="hand-hint" id="hand-hint">点击英雄卡查看属性；点击敌方英雄设置集火目标</p>
+        </div>
+      </footer>
+
+      <div class="battle-intro" id="battle-intro" hidden>
+        <div class="intro-sigil">✦</div>
+        <p class="eyebrow" id="battle-intro-kicker">ROUND 01 · SOUL ARENA</p>
+        <h2 id="battle-intro-title">你的三人队 VS 对手</h2>
+        <div class="intro-duel" id="battle-intro-duel"></div>
+        <p class="intro-arena" id="battle-intro-arena">斗魂竞技场</p>
+      </div>
+
+    </section>
+
+    <!-- ============================== SURRENDER VOTE ============================== -->
+    <aside class="surrender-vote-panel" id="surrender-vote-panel" aria-live="polite" aria-label="投降表决" hidden>
+      <header>
+        <small>TEAM SURRENDER VOTE</small>
+        <h3>投降表决</h3>
+        <p>同意票达到一半及以上即通过，倒计时结束未选择自动视为「否」。</p>
+      </header>
+      <div class="surrender-vote-timer">
+        <b id="surrender-vote-count">10</b>
+        <div><small>秒后自动选择「否」</small><i><em id="surrender-vote-bar"></em></i></div>
+      </div>
+      <div class="surrender-vote-members" id="surrender-vote-members"></div>
+      <div class="surrender-vote-actions">
+        <button class="btn btn-gold" type="button" data-surrender-choice="yes"><span>是 · 同意投降</span></button>
+        <button class="btn btn-ghost" type="button" data-surrender-choice="no"><span>否 · 继续战斗</span></button>
+      </div>
+      <footer id="surrender-vote-note">3 人队 · 2 票及以上同意即通过</footer>
+    </aside>
+
+    <!-- ============================== RESULT ============================== -->
+    <section id="screen-result" class="screen screen-result" aria-labelledby="result-title">
+      <div class="result-art" id="result-art"></div>
+      <div class="result-shade"></div>
+      <header class="result-header">
+        <a class="brand small" href="#" data-noop><span class="brand-mark">✦</span><span class="brand-copy"><b>斗魂牌局</b><small>SOUL ARENA</small></span></a>
+        <span class="result-patch">3V3V3V3V3V3 · SOUL ARENA</span>
+        <button class="ui-return" id="btn-result-home" type="button" hidden>返回大厅</button>
+      </header>
+      <main class="result-layout">
+        <section class="result-main">
+          <div class="result-badge" id="result-badge">✦</div>
+          <p class="eyebrow" id="result-kicker">BATTLE COMPLETE</p>
+          <h1 id="result-title">战斗胜利</h1>
+          <p class="result-copy" id="result-copy"></p>
+          <div class="result-stats" id="result-stats"></div>
+          <div class="result-duo" id="result-duo"></div>
+          <div class="result-actions">
+            <button class="btn btn-ghost" id="btn-result-history" data-open-history type="button" hidden>对战记录</button>
+            <button class="btn btn-gold btn-large" id="btn-result-primary" type="button" hidden><span>再来一局</span><i>→</i></button>
+          </div>
+        </section>
+        <aside class="result-side">
+          <div class="result-panel">
+            <div class="section-head compact"><h2>战局更新</h2><span class="section-mark" id="result-round-label">ROUND 01</span></div>
+            <div id="result-match-summary"></div>
+          </div>
+          <div class="result-panel">
+            <div class="section-head compact"><h2>队伍生命榜</h2><span class="section-mark">STANDINGS</span></div>
+            <div class="standings" id="result-standings"></div>
+          </div>
+        </aside>
+      </main>
+      <footer class="result-footer">
+        <span>素材版权归 Riot Games 所有 · 非官方同人原型</span>
+        <span class="result-auto-note" id="result-auto-note" hidden></span>
+        <span id="result-footer-note">SOUL ARENA · FAN PROJECT</span>
+      </footer>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="hover-tip" id="hover-tip" hidden></div>
+  <div class="modal-backdrop" id="modal-root" hidden></div>
+  <div id="choice-countdown" hidden></div>
+  <div id="codex-root" class="codex-root" hidden></div>
+
+  <!-- 内置修改器：隐蔽入口，仅本地测试使用 -->
+  <button id="debug-trigger" class="debug-trigger" type="button" title="调试入口" aria-label="打开内置修改器">✦</button>
+  <aside id="debug-panel" class="debug-panel" hidden aria-label="内置修改器"></aside>
+
+  <script src="js/data-core.js"></script>
+  <script src="js/data-champions.js"></script>
+  <script src="js/data-items.js"></script>
+  <script src="js/data-arena-items.js"></script>
+  <script src="js/data-augments.js"></script>
+  <script src="js/data-augment-levels.js"></script>
+<script src="js/data-citystates.js"></script>
+<script src="js/data-overrides.js"></script>
+<script src="js/data-hero-refit.js"></script>
+<script src="js/data-lol-skills.js"></script>
+<script src="js/data-arena.js"></script>
+<script src="js/data-lol-equipment.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/site-auth.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/presence.js"></script>
+  <script src="js/link.js"></script>
+  <script src="js/balance.js"></script>
+  <script src="js/combat.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/data-editor-overrides.js"></script>
+  <script src="js/duel.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/codex.js"></script>
+  <script src="js/debug.js"></script>
+</body>
+</html>

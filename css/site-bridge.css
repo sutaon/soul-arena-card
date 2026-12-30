@@ -1,0 +1,134 @@
+/* ==========================================================================
+   斗魂牌局 · 站点入口与站点账号入口
+   ========================================================================== */
+
+/* 登录页左上角品牌 → 个人主页 */
+#screen-login .login-header .brand { text-decoration: none; cursor: pointer; }
+
+/* 登录页右上角「返回个人主页」 */
+.login-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid rgba(200, 170, 110, 0.34);
+  background: rgba(8, 15, 24, 0.55);
+  color: #e5d4a6;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  white-space: nowrap;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  transition: border-color 0.18s, color 0.18s, background 0.18s;
+}
+.login-back-link:hover {
+  border-color: rgba(230, 193, 90, 0.8);
+  background: rgba(78, 58, 22, 0.5);
+  color: #fff3d6;
+}
+
+/* 大厅顶栏「个人主页」入口 */
+.topbar-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid rgba(173, 197, 224, 0.16);
+  background: rgba(255, 255, 255, 0.025);
+  color: #b9c6d6;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.18s, color 0.18s, background 0.18s;
+}
+.topbar-back-link:hover {
+  border-color: rgba(216, 185, 119, 0.45);
+  color: var(--gold-bright, #f4dc9c);
+  background: rgba(216, 185, 119, 0.06);
+}
+
+/* 登录面板：站点账号入口（未登录站点时替代本地账号表单） */
+#screen-login .login-panel[hidden],
+#screen-login .login-gate[hidden] { display: none !important; }
+#screen-login .login-gate { display: block; }
+
+/* 启动校验站点登录态：只显示占位面板，避免已登录用户看到本地账号表单闪烁 */
+#screen-login .login-checking { display: none; }
+#screen-login.is-auth-checking .login-checking { display: block; }
+#screen-login.is-auth-checking #login-form,
+#screen-login.is-auth-checking #login-gate { display: none !important; }
+#screen-login .login-checking .login-panel-head { position: relative; z-index: 1; }
+#screen-login .login-gate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+#screen-login .login-gate-actions .btn {
+  width: 100%;
+  text-decoration: none;
+}
+#screen-login .login-gate-actions .login-submit { min-height: 48px; margin-top: 0; }
+#screen-login .login-gate-actions .guest-btn { min-height: 42px; margin-top: 0; }
+#screen-login .login-gate-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft, rgba(173, 197, 224, 0.12));
+  font-size: 10px;
+}
+#screen-login .login-gate-links a {
+  color: #b8c7d8;
+  text-decoration: none;
+}
+#screen-login .login-gate-links a:hover {
+  color: var(--gold-bright, #f4dc9c);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#screen-login .login-gate .login-legal { margin-top: 14px; }
+#screen-login .login-gate-note {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(200, 170, 110, 0.18);
+  background: rgba(1, 8, 15, 0.55);
+  color: #91a2b4;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+/* 个人资料弹窗：站点账号说明里的链接 */
+.profile-account-note a {
+  color: var(--gold-bright, #f4dc9c);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 860px) {
+  #screen-login .login-back-link { padding: 4px 8px; font-size: 9px; }
+  .login-header-meta { gap: 12px; }
+  .client-nav-right .topbar-back-link { padding: 5px 7px; font-size: 9px; letter-spacing: 0.02em; }
+}
+
+/* 窄屏兜底：hx-shell 的桌面紧凑档用 #screen-login .login-main 压过了移动端单列规则，
+   这里用同等优先级 + 更晚加载恢复单列，保证手机上门禁面板完整可读。 */
+@media (max-width: 720px) {
+  #screen-login { height: auto; overflow-y: auto; }
+  #screen-login .login-main {
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: center;
+    align-items: start;
+    gap: 22px;
+    padding: 18px 18px 26px;
+  }
+  #screen-login .login-copy { display: none; }
+  #screen-login .login-panel { width: min(100%, 460px); max-width: 460px; margin: 0 auto; }
+  #screen-login .login-header { height: 62px; padding-inline: 18px; }
+  #screen-login .login-header-meta { gap: 10px; }
+  #screen-login .login-gate-actions .login-submit { min-height: 46px; }
+  #screen-login .login-gate-links { flex-wrap: wrap; }
+}

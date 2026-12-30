@@ -1,0 +1,132 @@
+/* ==========================================================================
+   斗魂牌局 · 海克斯科技界面打磨层
+   - 统一的 LOL 客户端色板：海克斯深蓝 #010a13 / 鎏金 #c8aa6e / 羊皮纸白 #f0e6d2
+   - 卡牌伤害预估与斗魂典藏入口
+   - 仅增强表现，不改变任何原有布局结构
+   ========================================================================== */
+:root {
+  --hextech-navy: #010a13;
+  --hextech-blue: #0a323c;
+  --hextech-gold: #c8aa6e;
+  --hextech-gold-2: #785a28;
+  --hextech-cream: #f0e6d2;
+  --hextech-muted: #a09b8c;
+  --hextech-line: rgba(200, 170, 110, 0.26);
+}
+
+:where(button, a, input, select):focus-visible {
+  outline: 2px solid #e6c15a;
+  outline-offset: 2px;
+}
+
+/* ---- 顶栏：斗魂典藏入口（英雄联盟客户端「藏品」式入口） ------------------ */
+.codex-top-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin-right: auto;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid rgba(200, 170, 110, 0.24);
+  background: linear-gradient(100deg, rgba(10, 50, 60, 0.72), rgba(3, 13, 22, 0.5));
+  color: #f0e6d2;
+  text-align: left;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+  box-shadow: inset 0 1px 0 rgba(240, 230, 210, 0.06);
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.codex-top-entry:hover {
+  border-color: #c8aa6e;
+  background: linear-gradient(100deg, rgba(16, 75, 87, 0.84), rgba(6, 22, 32, 0.64));
+  transform: translateY(-1px);
+}
+.codex-top-entry:active { transform: translateY(0); }
+.codex-top-glyph {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(200, 170, 110, 0.55);
+  background: linear-gradient(145deg, rgba(200, 170, 110, 0.22), rgba(10, 50, 60, 0.3));
+  color: #f0e6d2;
+  font-family: var(--serif);
+  font-size: 14px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.codex-top-copy { display: grid; gap: 1px; }
+.codex-top-copy b { font-family: var(--serif); font-size: 13px; font-weight: 500; letter-spacing: 0.1em; }
+.codex-top-copy small { color: #8e9dab; font-size: 8px; letter-spacing: 0.04em; }
+.codex-top-entry i { margin-left: 12px; color: #c8aa6e; font-size: 9px; font-style: normal; letter-spacing: 0.04em; }
+.nav-link.is-codex-active { color: #f0e6d2; background: linear-gradient(90deg, rgba(200, 170, 110, 0.18), transparent 80%); }
+.nav-link.is-codex-active::after { background: #e6c15a; box-shadow: 0 0 12px rgba(230, 193, 90, 0.65); }
+@media (max-width: 980px) {
+  .codex-top-copy small, .codex-top-entry i { display: none; }
+}
+
+/* ---- 选人：查看完整图鉴 ---------------------------------------------------- */
+.preview-codex-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 7px 12px;
+  border: 1px solid rgba(200, 170, 110, 0.5);
+  background: rgba(1, 10, 19, 0.62);
+  color: #f0e6d2;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.18s, background 0.18s, color 0.18s, transform 0.18s;
+}
+.preview-codex-btn:hover {
+  border-color: #e6c15a;
+  background: rgba(200, 170, 110, 0.16);
+  color: #fff3d4;
+  transform: translateY(-1px);
+}
+.preview-codex-btn i { color: #e6c15a; font-style: normal; }
+
+/* ---- 战斗手牌：实时伤害 / 护盾 / 治疗预估 -------------------------------- */
+.ability-card.has-forecast .card-desc {
+  -webkit-line-clamp: 3;
+}
+.card-forecast {
+  display: block;
+  flex: none;
+  margin-top: 4px;
+  padding: 2px 5px;
+  overflow: hidden;
+  border-left: 2px solid rgba(230, 193, 90, 0.72);
+  background: linear-gradient(90deg, rgba(200, 170, 110, 0.13), rgba(200, 170, 110, 0.02));
+  color: #f2dfb1;
+  font-size: 8.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.card-forecast i {
+  margin-right: 4px;
+  color: #c8aa6e;
+  font-size: 7.5px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.ability-card.is-summoner .card-forecast { border-left-color: #7cc7e8; color: #c3e7f6; background: rgba(78, 161, 200, 0.12); }
+.ability-card.is-summoner .card-forecast i { color: #7cc7e8; }
+
+/* ---- 通用细节：更接近客户端的分层 / 高亮 / 过渡 --------------------------- */
+.mode-panel, .home-card { border-color: rgba(200, 170, 110, 0.16); }
+.mode-card { box-shadow: inset 0 0 0 1px rgba(240, 230, 210, 0.02); }
+.prep-stage, .battle-result-card, .result-panel { scrollbar-color: rgba(200, 170, 110, 0.45) transparent; }
+.btn-gold { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.22); }
+.btn-ghost { border-color: rgba(200, 170, 110, 0.24); }
+.toast { z-index: 1420; }
+body.codex-open { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-top-entry, .preview-codex-btn, .ability-card, .shop-item-card { transition: none; }
+}

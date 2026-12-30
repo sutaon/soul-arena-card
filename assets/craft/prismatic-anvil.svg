@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" role="img" aria-label="棱彩属性铁砧">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a1d5a"/>
+      <stop offset=".55" stop-color="#1c1437"/>
+      <stop offset="1" stop-color="#070b16"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".48" r=".55">
+      <stop offset="0" stop-color="#e0a8ff" stop-opacity=".6"/>
+      <stop offset=".55" stop-color="#8a5cff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#8a5cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="prism" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1ff"/>
+      <stop offset=".28" stop-color="#c9a4ff"/>
+      <stop offset=".55" stop-color="#7fdcff"/>
+      <stop offset=".8" stop-color="#ffd493"/>
+      <stop offset="1" stop-color="#ff9de3"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6e559e"/>
+      <stop offset=".5" stop-color="#3b2d61"/>
+      <stop offset="1" stop-color="#1a1435"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e5ff"/>
+      <stop offset=".5" stop-color="#b79bff"/>
+      <stop offset="1" stop-color="#6d50b5"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="260" fill="url(#bg)"/>
+  <circle cx="240" cy="132" r="172" fill="url(#halo)"/>
+  <g opacity=".2" stroke="#c79bff" stroke-width="1" fill="none">
+    <path d="M0 210 70 140 140 210 70 280Z"/>
+    <path d="M400 -20 470 -90 540 -20 470 50Z"/>
+    <path d="M356 190 400 146 444 190 400 234Z"/>
+  </g>
+  <g transform="translate(240 126)">
+    <path d="M-116 -48 84 -48 116 -18 118 4 -20 4 -32 74 32 74 46 104 -46 104 -64 74 -8 74 4 4 -116 4Z" fill="url(#body)" stroke="url(#edge)" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-116 -48 84 -48 108 -26 -118 -26Z" fill="url(#prism)" opacity=".85"/>
+    <path d="M-118 4 -18 4 -30 70 12 70 24 94 -38 94 -56 70 -2 70 10 4Z" fill="url(#prism)" opacity=".28"/>
+    <path d="M114 -18 118 4 -20 4 -22 -6Z" fill="url(#prism)" opacity=".55"/>
+    <g fill="url(#prism)">
+      <path d="M0 -112 18 -92 0 -72 -18 -92Z"/>
+      <path d="M62 -104 74 -92 62 -80 50 -92Z" opacity=".8"/>
+      <path d="M-58 -102 -44 -88 -58 -74 -72 -88Z" opacity=".75"/>
+    </g>
+  </g>
+  <g fill="#f6dcff">
+    <circle cx="96" cy="72" r="2.2" opacity=".8"/>
+    <circle cx="396" cy="78" r="2.6" opacity=".7"/>
+    <circle cx="400" cy="204" r="1.7" opacity=".6"/>
+    <circle cx="88" cy="196" r="1.8" opacity=".6"/>
+    <circle cx="240" cy="34" r="2" opacity=".7"/>
+  </g>
+</svg>

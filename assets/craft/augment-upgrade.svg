@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" role="img" aria-label="强化升级">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b2c12"/>
+      <stop offset=".55" stop-color="#1b160c"/>
+      <stop offset="1" stop-color="#080d12"/>
+    </linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd875" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffd875" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff7d6"/>
+      <stop offset=".45" stop-color="#f3c85f"/>
+      <stop offset="1" stop-color="#8c5a1b"/>
+    </linearGradient>
+    <linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4d88e"/>
+      <stop offset="1" stop-color="#a77a2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="260" fill="url(#bg)"/>
+  <g opacity=".16" stroke="#e6c15a" stroke-width="1" fill="none">
+    <path d="M0 200 60 140 120 200 60 260Z"/>
+    <path d="M390 40 450 -20 510 40 450 100Z"/>
+    <path d="M30 30 78 -18 126 30 78 78Z"/>
+  </g>
+  <circle cx="240" cy="130" r="160" fill="url(#halo)"/>
+  <g transform="translate(240 140)">
+    <path d="M0 -76 66 -38 66 38 0 76 -66 38 -66 -38Z" fill="#0b1520" stroke="#c8aa6e" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M0 -60 52 -30 52 30 0 60 -52 30 -52 -30Z" fill="url(#gold2)" opacity=".14"/>
+    <g fill="url(#gold)" stroke="#2a1c08" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M0 -48 32 -22 0 4 -32 -22Z"/>
+      <path d="M0 -8 32 18 0 44 -32 18Z" opacity=".9"/>
+    </g>
+    <path d="M0 -30 14 -19 0 -8 -14 -19Z" fill="#3c2a0a" opacity=".7"/>
+  </g>
+  <g fill="url(#gold)" stroke="#2a1c08" stroke-width="2" stroke-linejoin="round">
+    <path d="M136 178 162 142 188 178 178 178 178 196 146 196 146 178Z"/>
+    <path d="M292 176 318 140 344 176 334 176 334 194 302 194 302 176Z"/>
+    <path d="M214 205 240 169 266 205 256 205 256 222 224 222 224 205Z" opacity=".75"/>
+  </g>
+  <g fill="#ffe9aa">
+    <circle cx="120" cy="68" r="2.4" opacity=".8"/>
+    <circle cx="368" cy="72" r="2.8" opacity=".8"/>
+    <circle cx="390" cy="200" r="1.8" opacity=".6"/>
+    <circle cx="96" cy="196" r="1.6" opacity=".6"/>
+    <circle cx="242" cy="38" r="2" opacity=".6"/>
+  </g>
+</svg>

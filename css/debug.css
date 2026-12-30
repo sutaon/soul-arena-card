@@ -1,0 +1,374 @@
+/* ==========================================================================
+   斗魂牌局 · 内置修改器
+   仅本地测试使用，默认只露出右下角一个几乎透明的 ✦。
+   ========================================================================== */
+
+.debug-trigger {
+  position: fixed;
+  right: 3px;
+  bottom: 3px;
+  z-index: 1198;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(230, 193, 90, 0.10);
+  font: 9px/22px "Segoe UI", sans-serif;
+  text-align: center;
+  cursor: default;
+  opacity: 0.65;
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.debug-trigger:hover,
+.debug-trigger:focus-visible {
+  color: rgba(230, 193, 90, 0.95);
+  background: rgba(8, 12, 18, 0.78);
+  box-shadow: 0 0 0 1px rgba(230, 193, 90, 0.30);
+  opacity: 1;
+  outline: none;
+}
+
+.debug-panel {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 1200;
+  width: min(410px, calc(100vw - 28px));
+  max-height: calc(100vh - 28px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid rgba(230, 193, 90, 0.30);
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(230, 193, 90, 0.08), transparent 60%),
+    linear-gradient(160deg, rgba(15, 21, 31, 0.985), rgba(7, 10, 15, 0.99));
+  box-shadow: 0 26px 90px rgba(0, 0, 0, 0.66), inset 0 1px rgba(255, 255, 255, 0.04);
+  color: #dce3ec;
+  font: 12px/1.45 "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230, 193, 90, 0.35) transparent;
+}
+
+.debug-panel[hidden] {
+  display: none !important;
+}
+
+.debug-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.debug-panel::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: rgba(230, 193, 90, 0.30);
+}
+
+.dbg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dbg-kicker {
+  display: block;
+  color: rgba(230, 193, 90, 0.72);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.dbg-head h2 {
+  margin: 2px 0 0;
+  color: #f2e7c8;
+  font: 700 18px/1.15 "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.dbg-head-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.dbg-icon {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid rgba(150, 170, 200, 0.20);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #aab6c7;
+  font: 14px/23px sans-serif;
+  cursor: pointer;
+}
+
+.dbg-icon:hover {
+  border-color: rgba(230, 193, 90, 0.46);
+  color: #f0d98c;
+}
+
+.dbg-context {
+  margin: 8px 0 10px;
+  color: #8795a8;
+  font-size: 10.5px;
+}
+
+.dbg-target {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.dbg-target > span {
+  display: block;
+  margin-bottom: 4px;
+  color: #8e9aab;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.dbg-target select,
+.dbg-field input,
+.dbg-resource-row input {
+  width: 100%;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid rgba(150, 170, 200, 0.22);
+  border-radius: 4px;
+  background: #0a1018;
+  color: #e9eef6;
+  font: 12px/28px "Consolas", "Microsoft YaHei", monospace;
+}
+
+.dbg-target select {
+  font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+.dbg-target select:focus,
+.dbg-field input:focus,
+.dbg-resource-row input:focus {
+  border-color: rgba(230, 193, 90, 0.70);
+  box-shadow: 0 0 0 2px rgba(230, 193, 90, 0.10);
+  outline: none;
+}
+
+.dbg-target-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 9px;
+  color: #aab6c8;
+  font-size: 11px;
+}
+
+.dbg-target-meta b {
+  color: #f0e3bd;
+  font-size: 13px;
+}
+
+.dbg-side {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.dbg-side.is-ally {
+  background: rgba(74, 190, 158, 0.14);
+  color: #70d7b7;
+}
+
+.dbg-side.is-enemy {
+  background: rgba(224, 108, 117, 0.14);
+  color: #e08a91;
+}
+
+.dbg-modified {
+  padding: 1px 5px;
+  border: 1px solid rgba(230, 193, 90, 0.30);
+  border-radius: 3px;
+  color: #e6c15a;
+  font-size: 9px;
+  font-style: normal;
+}
+
+.dbg-section {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(150, 170, 200, 0.13);
+}
+
+.dbg-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dbg-section-head h3 {
+  margin: 0;
+  color: #e8dfc7;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+.dbg-section-head small {
+  color: #77869a;
+  font-size: 9.5px;
+  text-align: right;
+}
+
+.dbg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dbg-field {
+  display: block;
+  min-width: 0;
+}
+
+.dbg-field > span {
+  display: block;
+  margin-bottom: 3px;
+  overflow: hidden;
+  color: #8e9aab;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dbg-live-head {
+  margin: 12px 0 6px;
+  color: #e6c15a;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.dbg-live-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dbg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.dbg-btn,
+.dbg-mini {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgba(150, 170, 200, 0.24);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #c8d3e1;
+  font: 700 11px/28px "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dbg-btn:hover,
+.dbg-mini:hover {
+  border-color: rgba(230, 193, 90, 0.58);
+  color: #f1dc9c;
+}
+
+.dbg-btn.is-gold {
+  border-color: rgba(230, 193, 90, 0.55);
+  background: linear-gradient(180deg, rgba(230, 193, 90, 0.20), rgba(230, 193, 90, 0.08));
+  color: #f2dc9d;
+}
+
+.dbg-btn.is-ghost {
+  background: transparent;
+}
+
+.dbg-btn.is-danger {
+  width: 100%;
+  margin-top: 10px;
+  border-color: rgba(224, 108, 117, 0.28);
+  color: #d98b91;
+  font-weight: 400;
+}
+
+.dbg-btn.is-danger:hover {
+  border-color: rgba(224, 108, 117, 0.62);
+  color: #f0a3a9;
+}
+
+.dbg-resource-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+
+.dbg-resource-row label {
+  color: #8e9aab;
+  font-size: 10.5px;
+}
+
+.dbg-mini {
+  height: 30px;
+  padding: 0 8px;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.dbg-note {
+  margin: 6px 0 0;
+  color: #748297;
+  font-size: 9.5px;
+  line-height: 1.5;
+}
+
+.dbg-empty {
+  margin: 10px 0;
+  padding: 14px;
+  border: 1px dashed rgba(150, 170, 200, 0.18);
+  border-radius: 5px;
+  color: #7c899b;
+  font-size: 11px;
+  text-align: center;
+}
+
+.dbg-foot {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(150, 170, 200, 0.12);
+  color: #657286;
+  font-size: 9.5px;
+  text-align: center;
+}
+
+.dbg-foot b {
+  color: #a8945b;
+  font-weight: 600;
+}
+
+@media (max-width: 620px) {
+  .debug-panel {
+    inset: 8px;
+    width: auto;
+    max-height: calc(100vh - 16px);
+  }
+
+  .dbg-grid {
+    gap: 6px;
+  }
+
+  .dbg-live-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
