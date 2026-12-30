@@ -44,7 +44,7 @@
 也可以手动执行：
 
 ```powershell
-cd soul-arena
+cd soul-arena-card
 python server.py --port 8765 --bind 127.0.0.1 --open
 ```
 
@@ -252,7 +252,7 @@ python server.py --port 8765 --bind 127.0.0.1 --open
 ## 项目结构
 
 ```text
-soul-arena/
+soul-arena-card/
 ├─ index.html                 ← 游戏入口
 ├─ 启动游戏.bat               ← 一键启动本地服务器（server.py）
 ├─ 启动游戏.py                ← 备用 Python 启动器
